@@ -1,0 +1,785 @@
+{
+ "units": "ft",
+ "plot": [
+  30.0,
+  40.0
+ ],
+ "setback": {
+  "front": 1.5,
+  "rear": 2.0,
+  "left": 2.0,
+  "right": 2.0
+ },
+ "building": [
+  26.0,
+  36.5
+ ],
+ "walls": {
+  "ext": 0.75,
+  "int": 0.375
+ },
+ "plinth": 1.5,
+ "floor_heights": {
+  "GF": 10.5,
+  "FF": 10.0,
+  "SF": 10.0
+ },
+ "suv_ft": [
+  6.39763779527559,
+  16.404199475065617
+ ],
+ "floors": {
+  "GF": {
+   "title": "Ground floor",
+   "subtitle": "Parking + servant 1BHK + foyer",
+   "enclosed": [
+    [
+     0,
+     18.0,
+     26.0,
+     36.5
+    ]
+   ],
+   "open": [
+    {
+     "name": "Covered parking",
+     "rect": [
+      0,
+      0,
+      26.0,
+      18.0
+     ],
+     "kind": "parking"
+    }
+   ],
+   "rooms": [
+    {
+     "name": "Parking",
+     "rect": [
+      0.75,
+      0,
+      25.25,
+      18.0
+     ],
+     "kind": "parking",
+     "sketch": "18'\u00d718'",
+     "note": "2 large SUVs + 4'10\" walkway to foyer",
+     "dims": null
+    },
+    {
+     "name": "Foyer",
+     "rect": [
+      13.125,
+      18.75,
+      25.25,
+      22.125
+     ],
+     "kind": "circ",
+     "sketch": "8'\u00d714'",
+     "note": "Main door from walkway; leads only to lift and stair",
+     "dims": null
+    },
+    {
+     "name": "",
+     "rect": [
+      18.5,
+      22.125,
+      25.25,
+      22.5
+     ],
+     "kind": "circ",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Kitchenette / living",
+     "rect": [
+      0.75,
+      18.75,
+      12.75,
+      25.375
+     ],
+     "kind": "room",
+     "sketch": "10'\u00d77'6\"",
+     "note": "Own entrance from the parking; no door to the foyer",
+     "dims": null
+    },
+    {
+     "name": "Servant bedroom",
+     "rect": [
+      0.75,
+      25.75,
+      12.75,
+      35.75
+     ],
+     "kind": "room",
+     "sketch": "10'\u00d711'",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Toilet",
+     "rect": [
+      13.125,
+      27.875,
+      18.125,
+      35.75
+     ],
+     "kind": "wet",
+     "sketch": "5'\u00d77'",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Lift",
+     "rect": [
+      13.125,
+      22.5,
+      18.125,
+      27.5
+     ],
+     "kind": "core",
+     "sketch": "5'\u00d75'",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Landing",
+     "rect": [
+      18.5,
+      22.5,
+      25.25,
+      25.75
+     ],
+     "kind": "circ",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Stair",
+     "rect": [
+      18.5,
+      25.75,
+      25.25,
+      35.75
+     ],
+     "kind": "stair",
+     "sketch": "~6' wide",
+     "note": null,
+     "dims": null
+    }
+   ],
+   "doors": [
+    [
+     21.5,
+     18.0,
+     24.5,
+     18.75
+    ],
+    [
+     8.0,
+     18.0,
+     10.75,
+     18.75
+    ],
+    [
+     14.0,
+     22.125,
+     17.0,
+     22.5
+    ],
+    [
+     2.0,
+     25.375,
+     4.5,
+     25.75
+    ],
+    [
+     12.75,
+     29.0,
+     13.125,
+     31.5
+    ]
+   ]
+  },
+  "FF": {
+   "title": "First floor",
+   "subtitle": "Open-plan kitchen, dining and living + bedroom + pooja",
+   "enclosed": [
+    [
+     0,
+     4.5,
+     26.0,
+     36.5
+    ]
+   ],
+   "open": [
+    {
+     "name": "Balcony",
+     "rect": [
+      0,
+      0,
+      26.0,
+      4.5
+     ],
+     "kind": "open"
+    }
+   ],
+   "rooms": [
+    {
+     "name": "Balcony",
+     "rect": [
+      0.75,
+      0.25,
+      25.25,
+      4.5
+     ],
+     "kind": "open",
+     "sketch": "20'\u00d75'",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Kitchen",
+     "rect": [
+      0.75,
+      5.25,
+      11.125,
+      13.25
+     ],
+     "kind": "zone",
+     "sketch": "10'\u00d712'",
+     "note": "Open; island counter faces the living area",
+     "dims": null
+    },
+    {
+     "name": "Dining",
+     "rect": [
+      0.75,
+      13.25,
+      11.125,
+      23.375
+     ],
+     "kind": "zone",
+     "sketch": "10'\u00d710'",
+     "note": "Open to kitchen and living",
+     "dims": null
+    },
+    {
+     "name": "Living",
+     "rect": [
+      11.125,
+      5.25,
+      19.875,
+      18.0
+     ],
+     "kind": "zone",
+     "sketch": "16'\u00d714'",
+     "note": "Open; wraps the pooja; lift and stair open into it",
+     "dims": "14'-1\u00bd\" \u00d7 12'-9\""
+    },
+    {
+     "name": "",
+     "rect": [
+      19.875,
+      10.625,
+      25.25,
+      18.0
+     ],
+     "kind": "room",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "",
+     "rect": [
+      11.125,
+      18.0,
+      25.25,
+      22.125
+     ],
+     "kind": "room",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "",
+     "rect": [
+      11.125,
+      22.125,
+      12.75,
+      23.375
+     ],
+     "kind": "room",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "",
+     "rect": [
+      18.5,
+      22.125,
+      25.25,
+      22.5
+     ],
+     "kind": "room",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Pooja",
+     "rect": [
+      20.25,
+      5.25,
+      25.25,
+      10.25
+     ],
+     "kind": "room",
+     "sketch": "5'\u00d75'",
+     "note": "North-east corner; idol on the east wall",
+     "dims": null
+    },
+    {
+     "name": "Corridor",
+     "rect": [
+      9.875,
+      23.375,
+      12.75,
+      30.75
+     ],
+     "kind": "circ",
+     "sketch": null,
+     "note": "Guests reach the toilet without entering the bedroom",
+     "dims": "2'-10\u00bd\" wide"
+    },
+    {
+     "name": "Bedroom",
+     "rect": [
+      0.75,
+      23.75,
+      9.5,
+      35.75
+     ],
+     "kind": "room",
+     "sketch": "14'\u00d712'",
+     "note": "Plus 3'-3\" \u00d7 4'-7\u00bd\" wardrobe niche at the back",
+     "dims": null
+    },
+    {
+     "name": "",
+     "rect": [
+      9.5,
+      31.125,
+      12.75,
+      35.75
+     ],
+     "kind": "room",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Toilet",
+     "rect": [
+      13.125,
+      27.875,
+      18.125,
+      35.75
+     ],
+     "kind": "wet",
+     "sketch": "6'\u00d78'",
+     "note": "Two doors: corridor and bedroom",
+     "dims": null
+    },
+    {
+     "name": "Lift",
+     "rect": [
+      13.125,
+      22.5,
+      18.125,
+      27.5
+     ],
+     "kind": "core",
+     "sketch": "5'\u00d75'",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Landing",
+     "rect": [
+      18.5,
+      22.5,
+      25.25,
+      25.75
+     ],
+     "kind": "circ",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Stair",
+     "rect": [
+      18.5,
+      25.75,
+      25.25,
+      35.75
+     ],
+     "kind": "stair",
+     "sketch": "~6' wide",
+     "note": null,
+     "dims": null
+    }
+   ],
+   "fixtures": [
+    [
+     0.75,
+     5.25,
+     2.75,
+     13.25
+    ],
+    [
+     8.75,
+     6.25,
+     10.75,
+     12.25
+    ]
+   ],
+   "doors": [
+    [
+     3.0,
+     4.5,
+     6.0,
+     5.25
+    ],
+    [
+     12.5,
+     4.5,
+     19.0,
+     5.25
+    ],
+    [
+     19.875,
+     6.5,
+     20.25,
+     9.0
+    ],
+    [
+     3.0,
+     23.375,
+     6.0,
+     23.75
+    ],
+    [
+     12.75,
+     28.0,
+     13.125,
+     30.5
+    ],
+    [
+     12.75,
+     32.0,
+     13.125,
+     34.5
+    ],
+    [
+     14.0,
+     22.125,
+     17.0,
+     22.5
+    ]
+   ]
+  },
+  "SF": {
+   "title": "Second floor",
+   "subtitle": "Home theatre + bedroom + pergola terrace",
+   "enclosed": [
+    [
+     0,
+     7.5,
+     26.0,
+     36.5
+    ]
+   ],
+   "open": [
+    {
+     "name": "Pergola terrace",
+     "rect": [
+      0,
+      0,
+      26.0,
+      7.5
+     ],
+     "kind": "open"
+    }
+   ],
+   "rooms": [
+    {
+     "name": "Pergola terrace",
+     "rect": [
+      0.75,
+      0.25,
+      25.25,
+      7.5
+     ],
+     "kind": "open",
+     "sketch": "20'\u00d710'",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Home theatre",
+     "rect": [
+      0.75,
+      8.25,
+      18.125,
+      18.625
+     ],
+     "kind": "room",
+     "sketch": "16'\u00d720'",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Family lounge",
+     "rect": [
+      18.5,
+      8.25,
+      25.25,
+      22.5
+     ],
+     "kind": "circ",
+     "sketch": null,
+     "note": "Stair and lift arrive here; theatre and terrace open off it",
+     "dims": null
+    },
+    {
+     "name": "Passage",
+     "rect": [
+      13.125,
+      19.0,
+      18.5,
+      22.125
+     ],
+     "kind": "circ",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Bedroom + dressing",
+     "rect": [
+      0.75,
+      19.0,
+      12.75,
+      35.75
+     ],
+     "kind": "room",
+     "sketch": "14'\u00d712'",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Toilet",
+     "rect": [
+      13.125,
+      27.875,
+      18.125,
+      35.75
+     ],
+     "kind": "wet",
+     "sketch": "6'\u00d78'",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Lift",
+     "rect": [
+      13.125,
+      22.5,
+      18.125,
+      27.5
+     ],
+     "kind": "core",
+     "sketch": "5'\u00d75'",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Landing",
+     "rect": [
+      18.5,
+      22.5,
+      25.25,
+      25.75
+     ],
+     "kind": "circ",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Stair",
+     "rect": [
+      18.5,
+      25.75,
+      25.25,
+      35.75
+     ],
+     "kind": "stair",
+     "sketch": "~6' wide",
+     "note": null,
+     "dims": null
+    }
+   ],
+   "doors": [
+    [
+     18.125,
+     11.5,
+     18.5,
+     14.5
+    ],
+    [
+     19.0,
+     7.5,
+     24.0,
+     8.25
+    ],
+    [
+     12.75,
+     19.4,
+     13.125,
+     21.9
+    ],
+    [
+     12.75,
+     29.0,
+     13.125,
+     31.5
+    ],
+    [
+     14.0,
+     22.125,
+     17.0,
+     22.5
+    ]
+   ]
+  },
+  "RF": {
+   "title": "Roof",
+   "subtitle": "Roof pergola terrace + stair head room",
+   "enclosed": [
+    [
+     18.125,
+     22.125,
+     26.0,
+     36.5
+    ],
+    [
+     12.75,
+     22.125,
+     18.5,
+     27.875
+    ]
+   ],
+   "open": [
+    {
+     "name": "Roof terrace",
+     "rect": [
+      0,
+      0,
+      26.0,
+      36.5
+     ],
+     "kind": "open"
+    }
+   ],
+   "rooms": [
+    {
+     "name": "Roof pergola terrace",
+     "rect": [
+      0.75,
+      0.75,
+      25.25,
+      21.75
+     ],
+     "kind": "open",
+     "sketch": "(on roof in render)",
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Head room",
+     "rect": [
+      18.5,
+      22.5,
+      25.25,
+      35.75
+     ],
+     "kind": "stair",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Lift overhead",
+     "rect": [
+      13.125,
+      22.5,
+      18.125,
+      27.5
+     ],
+     "kind": "core",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    },
+    {
+     "name": "Open roof / tank",
+     "rect": [
+      0.75,
+      22.125,
+      12.375,
+      35.75
+     ],
+     "kind": "open",
+     "sketch": null,
+     "note": null,
+     "dims": null
+    }
+   ],
+   "doors": [
+    [
+     19.0,
+     22.125,
+     24.0,
+     22.5
+    ]
+   ]
+  }
+ },
+ "summary": {
+  "GF": {
+   "enclosed": 481.0,
+   "open": 468.0
+  },
+  "FF": {
+   "enclosed": 832.0,
+   "open": 117.0
+  },
+  "SF": {
+   "enclosed": 754.0,
+   "open": 195.0
+  },
+  "RF": {
+   "enclosed": 146.265625,
+   "open": 0
+  }
+ }
+}

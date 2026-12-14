@@ -1,0 +1,64 @@
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp "Duplex 3D viewer.html" "Fit check.html" "Duplex drawings.pdf" README.txt _site/
+          cp -r data _site/
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Duplex 3D model - 30'x40' east-facing G+2</title>
+            <style>
+              body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+              a { display: block; font-size: 1.15rem; margin: .75rem 0; }
+              small { color: #666; }
+            </style>
+          </head>
+          <body>
+            <h1>Duplex 3D model</h1>
+            <p><small>30'x40' east-facing G+2</small></p>
+            <a href="Duplex%203D%20viewer.html">3D viewer</a>
+            <a href="Fit%20check.html">Fit check (2D layout v3)</a>
+            <a href="Duplex%20drawings.pdf">Drawings (PDF, 8 A3 sheets)</a>
+            <a href="README.txt">README</a>
+            <a href="data/model.json">data/model.json</a>
+          </body>
+          </html>
+          EOF
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
