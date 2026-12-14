@@ -498,7 +498,7 @@
   },
   "SF": {
    "title": "Second floor",
-   "subtitle": "Home theatre + bedroom + pergola terrace",
+   "subtitle": "Bedroom onto the terrace + home theatre + family lounge",
    "enclosed": [
     [
      0,
@@ -534,7 +534,7 @@
      "dims": null
     },
     {
-     "name": "Home theatre",
+     "name": "Bedroom",
      "rect": [
       0.75,
       8.25,
@@ -542,8 +542,8 @@
       18.625
      ],
      "kind": "room",
-     "sketch": "16'\u00d720'",
-     "note": null,
+     "sketch": "14'\u00d712'",
+     "note": "Sliding door onto the pergola terrace; back door to the lobby and toilet",
      "dims": null
     },
     {
@@ -556,7 +556,7 @@
      ],
      "kind": "circ",
      "sketch": null,
-     "note": "Stair and lift arrive here; theatre and terrace open off it",
+     "note": "Stair and lift arrive here; bedroom and terrace open off it",
      "dims": null
     },
     {
@@ -573,15 +573,41 @@
      "dims": null
     },
     {
-     "name": "Bedroom + dressing",
+     "name": "Lobby",
+     "rect": [
+      9.875,
+      19.0,
+      12.75,
+      31.5
+     ],
+     "kind": "circ",
+     "sketch": null,
+     "note": "Door at the passage end; bedroom, theatre and toilet open off it",
+     "dims": "2'-10\u00bd\" wide"
+    },
+    {
+     "name": "Home theatre",
      "rect": [
       0.75,
       19.0,
+      9.5,
+      35.75
+     ],
+     "kind": "room",
+     "sketch": "16'\u00d720'",
+     "note": "No windows; screen on the rear wall, two rows of recliners",
+     "dims": null
+    },
+    {
+     "name": "",
+     "rect": [
+      9.5,
+      31.875,
       12.75,
       35.75
      ],
      "kind": "room",
-     "sketch": "14'\u00d712'",
+     "sketch": null,
      "note": null,
      "dims": null
     },
@@ -595,7 +621,7 @@
      ],
      "kind": "wet",
      "sketch": "6'\u00d78'",
-     "note": null,
+     "note": "Off the lobby: shared by the bedroom and the theatre",
      "dims": null
     },
     {
@@ -668,6 +694,24 @@
      22.125,
      17.0,
      22.5
+    ],
+    [
+     2.5,
+     7.5,
+     13.0,
+     8.25
+    ],
+    [
+     10.125,
+     18.625,
+     12.625,
+     19.0
+    ],
+    [
+     9.5,
+     22.5,
+     9.875,
+     25.0
     ]
    ]
   },

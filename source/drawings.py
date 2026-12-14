@@ -14,7 +14,7 @@ def svg_mm(svg, scale_mm):
     return svg.replace("<svg ", f'<svg width="{w:.1f}mm" height="{h:.1f}mm" ', 1), w, h
 
 FILL = {"wall": "#ffffff", "slab": "#d9d4cb", "plinth": "#d9d4cb", "paving": "#e6e1d8", "stair": "#ffffff",
-        "glass": "#b9d4e0", "rail": "#d4e6ee", "frame": "#2b2f33", "timber": "#b07a4a", "backing": "#4a3828",
+        "glass": "#b9d4e0", "rail": "#d4e6ee", "frame": "#2b2f33", "timber": "#b07a4a", "wood": "#8a5530", "grill": "#2a2d30", "backing": "#4a3828",
         "planter": "#5a5f62", "car": "#f4f4f4", "stone": "#8c8276"}
 
 def elevation():
@@ -112,7 +112,7 @@ notes = ["Concept layout agreed in fit check v3: open-plan first floor, lift and
          "Lift: 5'-0\" × 5'-0\" shaft for a compact home lift, opening to the front on every floor. Pit depth and overhead height to suit the chosen make.",
          "Parking assumes no mid-column between the cars: about 25' clear span, for the structural engineer to confirm.",
          "Not yet placed: sump, overhead tank, rainwater harvesting, sewer or septic line, services entry. These depend on site levels.",
-         "Open points from the render comparison: second-floor front (glazing vs home theatre), the stone panel vs the lounge door, and the main door position.",
+         "Open points from the render comparison: the stone panel vs the lounge door, and the main door position.",
          "Setbacks used are the client's working figures. Confirm against the current Greater Bengaluru notified figures before submission."]
 pages.append(f'<section><h1>Notes</h1><ol>{"".join(f"<li>{html.escape(n)}</li>" for n in notes)}</ol>{tb(8,"Notes","—")}</section>')
 

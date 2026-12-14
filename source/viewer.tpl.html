@@ -116,10 +116,13 @@ const octl=new OrbitControls(ortho,cv);octl.enableDamping=true;octl.enabled=fals
 const clipFront=new THREE.Plane(new THREE.Vector3(0,0,-1),1e4), clipTop=new THREE.Plane(new THREE.Vector3(0,-1,0),1e4), clipSide=new THREE.Plane(new THREE.Vector3(-1,0,0),1e4);
 const planes=[clipFront,clipTop,clipSide];
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0,clippingPlanes:planes,clipShadows:true},o));
-const MAT={wall:M(0xf4f2ee),slab:M(0xe8e4dd),plinth:M(0xd6d0c5),paving:M(0xbdb6aa),stair:M(0xe0dbd2),
+const MAT={wall:M(0xfbe8d5),slab:M(0xf6e2cd),plinth:M(0xd6d0c5),paving:M(0xbdb6aa),stair:M(0xe0dbd2),
  glass:M(0x8fb9cc,{transparent:true,opacity:.32,roughness:.1,metalness:.1,depthWrite:false}),
  rail:M(0xb9d7e3,{transparent:true,opacity:.28,roughness:.1,depthWrite:false}),frame:M(0x2b2f33,{metalness:.4,roughness:.5}),
- timber:M(0xa5683a,{roughness:.7}),backing:M(0x3a2a1f),planter:M(0x464b4e),cwall:M(0xd9d3c7),gate:M(0x2f3337,{metalness:.4,roughness:.5}),
+ timber:M(0xa5683a,{roughness:.7}),wood:M(0x8a5530,{roughness:.55}),grill:M(0x2a2d30,{metalness:.5,roughness:.45}),
+ furn:M(0x7a5236,{roughness:.6}),fabric:M(0xb3ab9f),fabric2:M(0x5f727a),leather:M(0x3b3532,{roughness:.55}),linen:M(0xf3f0ea),
+ cabinet:M(0x7d8b74,{roughness:.6}),counter:M(0x2b2b2d,{roughness:.3}),steel:M(0xb8bcc0,{metalness:.6,roughness:.35}),screen:M(0x111315,{roughness:.2}),
+ mirror:M(0xdfe9ee,{metalness:.9,roughness:.06}),porcelain:M(0xf7f7f4,{roughness:.25}),rug:M(0xb9a88f),backing:M(0x3a2a1f),planter:M(0x464b4e),cwall:M(0xd9d3c7),gate:M(0x2f3337,{metalness:.4,roughness:.5}),
  car:M(0xffffff,{transparent:true,opacity:.42,depthWrite:false}),stone:M(0x8c8276)};
 const groups={};for(const k of ['SITE','GF','FF','SF','RF']){groups[k]=new THREE.Group();scene.add(groups[k])}
 const unit=new THREE.BoxGeometry(1,1,1), meshes=[];
@@ -161,10 +164,11 @@ lbl.addEventListener('change',e=>{labOn=e.target.checked;syncLabels()});
 // ---------- section caps: solid dark fill where the cut passes through walls ----------
 const caps=new THREE.Group();scene.add(caps);const capM=new THREE.MeshBasicMaterial({color:0x26343b});const capS=new THREE.MeshBasicMaterial({color:0x5b6b72});
 const CUTM=['wall','slab','plinth','stair','cwall'];
-function capPlan(top){const h=top;for(const m of meshes){if(!m.parent.visible)continue;const [x0,x1,y0,y1,z0,z1,mat]=m.userData.b;if(!CUTM.includes(mat)||!(z0<h&&z1>h))continue;
-  const c=new THREE.Mesh(unit,mat==='stair'?capS:capM);c.scale.set(x1-x0,.02,y1-y0);c.position.copy(W((x0+x1)/2,(y0+y1)/2,h-.02));c.userData={b:[x0,x1,y0,y1,h-.04,h],mat};caps.add(c)}}
-function capSide(xw){const xb=xw-OX;for(const m of meshes){if(!m.parent.visible)continue;const [x0,x1,y0,y1,z0,z1,mat]=m.userData.b;if(!CUTM.includes(mat)||!(x0<xb&&x1>xb))continue;
-  const c=new THREE.Mesh(unit,mat==='stair'?capS:capM);c.scale.set(.02,z1-z0,y1-y0);c.position.copy(W(xb-.02,(y0+y1)/2,(z0+z1)/2));c.userData={b:[xb-.04,xb,y0,y1,z0,z1],mat};caps.add(c)}}
+const FURN=['furn','fabric','fabric2','leather','linen','cabinet','counter','steel','screen','mirror','porcelain','rug'];const capF=new THREE.MeshBasicMaterial({color:0x8a7d6e});
+function capPlan(top){const h=top;for(const m of meshes){if(!m.parent.visible)continue;const [x0,x1,y0,y1,z0,z1,mat]=m.userData.b;if(!(CUTM.includes(mat)||FURN.includes(mat))||!(z0<h&&z1>h))continue;
+  const c=new THREE.Mesh(unit,mat==='stair'?capS:FURN.includes(mat)?capF:capM);c.scale.set(x1-x0,.02,y1-y0);c.position.copy(W((x0+x1)/2,(y0+y1)/2,h-.02));c.userData={b:[x0,x1,y0,y1,h-.04,h],mat};caps.add(c)}}
+function capSide(xw){const xb=xw-OX;for(const m of meshes){if(!m.parent.visible)continue;const [x0,x1,y0,y1,z0,z1,mat]=m.userData.b;if(!(CUTM.includes(mat)||FURN.includes(mat))||!(x0<xb&&x1>xb))continue;
+  const c=new THREE.Mesh(unit,mat==='stair'?capS:FURN.includes(mat)?capF:capM);c.scale.set(.02,z1-z0,y1-y0);c.position.copy(W(xb-.02,(y0+y1)/2,(z0+z1)/2));c.userData={b:[xb-.04,xb,y0,y1,z0,z1],mat};caps.add(c)}}
 
 // ---------- camera presets ----------
 const tween={t:1};
@@ -205,8 +209,8 @@ const H=(x0,x1,y0,y1,z0,z1)=>[x0,x1,y0,y1,z0,z1];
 const ITEMS=[
  {n:1,x:50,y:10,s:'match',t:'Roof pergola',d:'Full-width timber pergola on a dark steel frame over the front of the roof terrace, with planters along the railing. It sits 8\'-6" above the roof slab.',v:{pos:[24,58,62],at:[0,34,4]},hl:H(0,BW,0,16.5,32,41)},
  {n:2,x:67,y:17,s:'match',t:'Door at the back of the roof',d:'Your render shows a timber door behind the pergola. In the plan it\'s the stair head room, back right, where the stair comes up to the roof.',v:{pos:[-26,58,30],at:[5,35,-8]},hl:H(18.125,BW,22.125,BD,32,41.5)},
- {n:3,x:43,y:36,s:'differs',t:'Second floor: glass vs home theatre',d:'The render shows a glazed living room here. The plan puts the home theatre behind this wall, so I\'ve drawn it solid with a timber screen. Option: glaze it as in the render and use blackout curtains, at the cost of some theatre darkness.',v:{pos:[-6,30,64],at:[-2,26,8]},hl:H(0.75,18.125,7.3,8.25,22,31.5)},
- {n:4,x:86,y:34,s:'differs',t:'Second floor: stone panel',d:'The render\'s stone panel lands where the plan puts the lounge\'s sliding door to the terrace. Choose one: keep the door (current), or clad this bay in stone and move the terrace door to the theatre side.',v:{pos:[22,30,60],at:[5,26,8]},hl:H(18.5,25.25,7.3,8.25,22,31.5)},
+ {n:3,x:43,y:36,s:'match',t:'Second floor: glazed bedroom front',d:'Glazed across the front as in the render: the bedroom now sits here with a 10\'-6" sliding door onto the pergola terrace. The home theatre moved to the windowless back-left corner.',v:{pos:[-6,30,64],at:[-2,26,8]},hl:H(0.75,18.125,7.3,8.25,22,31.5)},
+ {n:4,x:86,y:34,s:'differs',t:'Second floor: stone panel',d:'The render\'s stone panel lands where the plan puts the lounge\'s sliding door to the terrace. Choose one: keep the lounge door (current), or clad this bay in stone; the bedroom already has its own terrace door.',v:{pos:[22,30,60],at:[5,26,8]},hl:H(18.5,25.25,7.3,8.25,22,31.5)},
  {n:5,x:46,y:62,s:'match',t:'First floor: glazing, balcony and timber ceiling',d:'Sliding glass from the open-plan living room, a kitchen door and window, a full-width glass railing with planters, and a timber ceiling under the balcony, as in the render. The balcony is 4\'-3" deep.',v:{pos:[-8,20,62],at:[-1,16,8]},hl:H(0.75,19.0,0,5.25,12,21.5)},
  {n:6,x:86,y:58,s:'match',t:'First floor: timber slats',d:'The vertical timber slats on the right fall on the pooja\'s front wall in the north-east corner, plus a tall timber fin running up the right edge.',v:{pos:[30,20,56],at:[7,16,8]},hl:H(20.25,26.3,0,5.25,11.5,31.5)},
  {n:7,x:33,y:86,s:'adapted',t:'Parking',d:'The render shows two cars side by side under the first floor. The plan does the same, but sized for two large SUVs (5.0 m × 1.95 m), which is why the parking takes the full 24\'-6" width.',v:{pos:[-14,12,58],at:[0,5,6]},hl:H(0.75,25.25,0,18,0,11.5)},
@@ -244,12 +248,12 @@ const inside=p=>planes.every(pl=>pl.distanceToPoint(p)>=-1e-3);
 function pick(ev){
   const r=cv.getBoundingClientRect();ndc.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);rc.setFromCamera(ndc,cam);
   const vis=meshes.filter(m=>{let o=m;while(o){if(!o.visible)return false;o=o.parent}return true});
-  const hit=rc.intersectObjects([...caps.children,...vis],false).find(h=>inside(h.point)&&!['glass','rail','car'].includes(h.object.userData.mat));
+  const hit=rc.intersectObjects([...caps.children,...vis],false).find(h=>inside(h.point)&&!['glass','rail','car','grill'].includes(h.object.userData.mat));
   if(!hit)return null;
   const [x0,x1,y0,y1,z0,z1]=hit.object.userData.b;const p=hit.point;
   // back to building feet, snap each axis to the box faces within 0.4 ft
   let P=[p.x-OX,OZ-p.z,p.y];const flat=clipTop.constant<1e3;if(flat)P[2]=clipTop.constant;
-  const top=clipTop.constant;let cand=[...caps.children,...vis].filter(m=>!['glass','rail','car','timber','backing','planter'].includes(m.userData.mat)).map(m=>m.userData.b);
+  const top=clipTop.constant;let cand=[...caps.children,...vis].filter(m=>!['glass','rail','car','timber','backing','planter','wood','grill','furn','fabric','fabric2','leather','linen','cabinet','counter','steel','screen','mirror','porcelain','rug'].includes(m.userData.mat)).map(m=>m.userData.b);
   if(flat)cand=cand.filter(q=>q[4]<top+.01&&q[5]>top-4.6);
   const out=P.map((v,i)=>{if(flat&&i===2)return v;let best=null,bd=.45;
     for(const q of cand){let ok=true;for(let j=0;j<3;j++){if(j===i||(flat&&j===2))continue;if(P[j]<q[2*j]-.6||P[j]>q[2*j+1]+.6){ok=false;break}}
