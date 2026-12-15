@@ -29,6 +29,10 @@ button,input{font:inherit}
 .pb{border:0;background:rgba(255,255,255,.92);color:#13232b;padding:8px 12px;border-radius:8px;min-height:38px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:14px}
 .pb:hover{background:#fff}.pb.on{background:#13232b;color:#fff}
 .pb:focus-visible,.chip:focus-visible,.it:focus-visible,.hs:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.walkhud{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.94);color:#13232b;padding:10px 12px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:13px;max-width:300px}
+.walkhud[hidden]{display:none}.walkhud .wrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.walkhud .wpad{display:grid;grid-template-columns:repeat(3,44px);gap:4px;justify-content:center}.walkhud .wpad .pb{padding:0;touch-action:none;user-select:none}
+.walkhud .wtip{color:#4a5a62;line-height:1.4}
 .tools{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.94);color:#13232b;padding:10px 12px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.18);max-width:calc(100% - 20px);font-size:14px}
 .tools summary{cursor:pointer;font-weight:600;min-height:26px}.tools:not([open]){padding:6px 12px}.tools .row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .tools label{display:flex;gap:5px;align-items:center;cursor:pointer;min-height:30px}
@@ -46,10 +50,15 @@ button,input{font:inherit}
 <canvas id="c" aria-label="3D model of the house"></canvas>
 <div class="load" id="load">Loading the 3D model…</div>
 <div class="top" id="presets"></div>
+<div class="walkhud" id="walkhud" hidden><div class="wrow"><b>Walk</b><button class="pb" type="button" data-f="GF">Ground</button><button class="pb" type="button" data-f="FF">First</button><button class="pb" type="button" data-f="SF">Second</button><button class="pb" type="button" data-f="RF">Roof</button></div>
+<div class="wpad"><span></span><button class="pb" type="button" data-k="KeyW" aria-label="Forward">&#9650;</button><span></span><button class="pb" type="button" data-k="ArrowLeft" aria-label="Turn left">&#9664;</button><button class="pb" type="button" data-k="KeyS" aria-label="Back">&#9660;</button><button class="pb" type="button" data-k="ArrowRight" aria-label="Turn right">&#9654;</button></div>
+<div class="wrow"><label>View angle <input type="range" id="wfov" min="45" max="100" step="1" value="72"></label><span id="wfovv">72&deg;</span><button class="pb" type="button" id="wfs">Full screen</button></div>
+<div class="wtip">W A S D or arrow keys to move, drag to look, scroll to step, hold Shift to hurry. Esc leaves.</div></div>
 <details class="tools" open><summary>Controls</summary>
 <div class="row" id="floors"></div>
 <div class="row"><label>Slice from front <input type="range" id="cut" min="0" max="36" step="0.25" value="0"></label><span id="cutv">off</span></div>
-<div class="row"><button class="pb" id="mbtn" type="button">Measure</button><button class="pb" id="mclr" type="button">Clear</button><label><input type="checkbox" id="lbl"> Room labels</label></div>
+<div class="row"><button class="pb" id="mbtn" type="button">Measure</button><button class="pb" id="mclr" type="button">Clear</button><button class="pb" id="dbtn" type="button" aria-pressed="false">Open doors</button><label><input type="checkbox" id="lbl"> Room labels</label></div>
+<div class="row"><label>Quality <select id="qsel"><option value="auto">Auto</option><option value="high">High</option><option value="low">Fast (older laptops)</option></select></label><span id="qv"></span></div>
 </details>
 <div class="readout" id="ro"></div>
 </div>
@@ -90,6 +99,10 @@ aside p{margin:0 0 12px;color:var(--mute);font-size:14px}
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {SSAOPass} from 'three/addons/postprocessing/SSAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
 const S={{SCENE}};
 const [BW,BD]=S.building, SB=S.setback, LV=S.levels;
@@ -99,8 +112,8 @@ const W=(x,y,z)=>new THREE.Vector3(x+OX,z,OZ-y);
 const fi=v=>{const s=v<0?'-':'';v=Math.abs(v);let t=Math.round(v*24)/2,f=Math.floor(t/12),i=t-12*f;return `${s}${f}'-${Number.isInteger(i)?i:i.toFixed(1)}"`};
 
 const stage=document.getElementById('stage'),cv=document.getElementById('c');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.localClippingEnabled=true;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.type=THREE.PCFSoftShadowMap;R.localClippingEnabled=true;
 R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const L2=new CSS2DRenderer();L2.domElement.style.cssText='position:absolute;inset:0;pointer-events:none';stage.appendChild(L2.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe9ee);
@@ -110,35 +123,72 @@ Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:
 
 const persp=new THREE.PerspectiveCamera(38,1,0.3,800), ortho=new THREE.OrthographicCamera(-1,1,1,-1,-500,500);
 let cam=persp;
-const ctl=new OrbitControls(persp,cv);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.495;
-const octl=new OrbitControls(ortho,cv);octl.enableDamping=true;octl.enabled=false;octl.enableRotate=false;
+const ctl=new OrbitControls(persp,cv);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.495;ctl.zoomSpeed=2.4;ctl.zoomToCursor=true;ctl.minDistance=1.5;
+const octl=new OrbitControls(ortho,cv);octl.enableDamping=true;octl.enabled=false;octl.enableRotate=false;octl.zoomSpeed=2.4;octl.zoomToCursor=true;
 
 const clipFront=new THREE.Plane(new THREE.Vector3(0,0,-1),1e4), clipTop=new THREE.Plane(new THREE.Vector3(0,-1,0),1e4), clipSide=new THREE.Plane(new THREE.Vector3(-1,0,0),1e4);
 const planes=[clipFront,clipTop,clipSide];
 const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0,clippingPlanes:planes,clipShadows:true},o));
 const MAT={wall:M(0xfbe8d5),slab:M(0xf6e2cd),plinth:M(0xd6d0c5),paving:M(0xbdb6aa),stair:M(0xe0dbd2),
  glass:M(0x8fb9cc,{transparent:true,opacity:.32,roughness:.1,metalness:.1,depthWrite:false}),
+ frosted:M(0xf2f5f6,{transparent:true,opacity:.78,roughness:.9,depthWrite:false}),
  rail:M(0xb9d7e3,{transparent:true,opacity:.28,roughness:.1,depthWrite:false}),frame:M(0x2b2f33,{metalness:.4,roughness:.5}),
  timber:M(0xa5683a,{roughness:.7}),wood:M(0x8a5530,{roughness:.55}),grill:M(0x2a2d30,{metalness:.5,roughness:.45}),
- furn:M(0x7a5236,{roughness:.6}),fabric:M(0xb3ab9f),fabric2:M(0x5f727a),leather:M(0x3b3532,{roughness:.55}),linen:M(0xf3f0ea),
- cabinet:M(0x7d8b74,{roughness:.6}),counter:M(0x2b2b2d,{roughness:.3}),steel:M(0xb8bcc0,{metalness:.6,roughness:.35}),screen:M(0x111315,{roughness:.2}),
- mirror:M(0xdfe9ee,{metalness:.9,roughness:.06}),porcelain:M(0xf7f7f4,{roughness:.25}),rug:M(0xb9a88f),backing:M(0x3a2a1f),planter:M(0x464b4e),cwall:M(0xd9d3c7),gate:M(0x2f3337,{metalness:.4,roughness:.5}),
+ furn:M(0xb08d66,{roughness:.6}),fabric:M(0xd6ccbc),fabric2:M(0x6f8799),leather:M(0x3b4552,{roughness:.55}),linen:M(0xf3f0ea),
+ cabinet:M(0x6e8597,{roughness:.55}),counter:M(0xece9e3,{roughness:.25}),steel:M(0xb8bcc0,{metalness:.6,roughness:.35}),screen:M(0x111315,{roughness:.2}),
+ mirror:M(0xdfe8ec,{metalness:1,roughness:.05}),porcelain:M(0xf7f7f4,{roughness:.25}),fibre:M(0xa9bac6,{roughness:.35}),ceiling:M(0xfbf6ef,{roughness:.95,emissive:0xfff4e6,emissiveIntensity:.32}),wash:M(0xfbf6ef,{roughness:.95,emissive:0xffe6c4,emissiveIntensity:.62}),acoustic:M(0x283240,{roughness:.95}),
+ lamp:M(0xffffff,{emissive:0xfff0d8,emissiveIntensity:1.6}),cove:M(0xffe2b8,{emissive:0xffc98a,emissiveIntensity:2.2}),drape:M(0xece5d8,{roughness:1}),canvas:M(0x8aa0b0,{roughness:.9}),accent:M(0x7d93a3,{roughness:.8}),groove:M(0x5a6e7e,{roughness:.8}),lacquer:M(0xf4f2ee,{roughness:.3}),rug:M(0xcfc6b8),backing:M(0x3a2a1f),planter:M(0x464b4e),cwall:M(0xd9d3c7),gate:M(0x2f3337,{metalness:.4,roughness:.5}),
  car:M(0xffffff,{transparent:true,opacity:.42,depthWrite:false}),stone:M(0x8c8276)};
+// mirrors reflect a soft neutral studio room (generated once, tiny), so they read as glass instead of dull metal
+{const es=new THREE.Scene();es.background=new THREE.Color(0xe6e0d6);const bm=c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),bm(0xb8ae9f));fl.rotation.x=-Math.PI/2;fl.position.y=-3;es.add(fl);           // warm floor below
+ const sk=new THREE.Mesh(new THREE.PlaneGeometry(6,6),bm(0xffffff));sk.rotation.x=Math.PI/2;sk.position.y=5;es.add(sk);                // soft ceiling light
+ for(const [x,z,c] of [[-6,0,0xcfd6da],[6,2,0xf4efe7],[0,-6,0xd7cfc2]]){const w=new THREE.Mesh(new THREE.PlaneGeometry(5,4),bm(c));w.position.set(x,0,z);w.lookAt(0,0,0);es.add(w)}  // a window, walls
+ const pm=new THREE.PMREMGenerator(R);MAT.mirror.envMap=pm.fromScene(es,.02).texture;MAT.mirror.envMapIntensity=1;pm.dispose()}
 const groups={};for(const k of ['SITE','GF','FF','SF','RF']){groups[k]=new THREE.Group();scene.add(groups[k])}
-const unit=new THREE.BoxGeometry(1,1,1), meshes=[];
-for(const b of S.boxes){
-  const [x0,x1,y0,y1,z0,z1,mat,fl]=b, m=new THREE.Mesh(unit,MAT[mat]||MAT.wall);
-  m.scale.set(x1-x0,z1-z0,y1-y0);m.position.copy(W((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));
-  const tr=['glass','rail','car'].includes(mat);m.castShadow=!tr;m.receiveShadow=!tr;m.userData={b,mat};
-  groups[fl].add(m);meshes.push(m);
-  if(mat==='planter'){const n=Math.max(2,Math.round((x1-x0)/1.6));for(let i=0;i<n;i++){const p=new THREE.Mesh(new THREE.IcosahedronGeometry(.75+Math.random()*.35,1),M(i%4==1&&fl!=='RF'?0x5e8a3a:0x4f7d36,{flatShading:true}));p.position.copy(W(x0+(i+.5)*(x1-x0)/n,(y0+y1)/2,z1+.4));p.castShadow=true;groups[fl].add(p)}}
-}
+// ---------- render on demand: nothing is drawn while the view is still, and the sun's shadow map is only redrawn when the scene changes ----------
+let dirty=3;const kick=(n=2)=>{dirty=Math.max(dirty,n)};const reshadow=()=>{R.shadowMap.needsUpdate=true;kick()};
+// one instanced mesh per floor and material (~80 draw calls instead of ~1100). `meshes` keeps a light record per box for picking, caps and collisions.
+const unit=new THREE.BoxGeometry(1,1,1), meshes=[], insts=[];
+{const by={},bush={a:M(0x4f7d36,{flatShading:true}),b:M(0x5e8a3a,{flatShading:true})},bushG=[0,1,2].map(i=>new THREE.IcosahedronGeometry(.75+i*.17,1));
+ for(const b of S.boxes){const k=b[7]+'|'+b[6];(by[k]=by[k]||[]).push(b)}
+ const o=new THREE.Object3D();
+ for(const k in by){const bs=by[k],[fl,mat]=k.split('|'),im=new THREE.InstancedMesh(unit,MAT[mat]||MAT.wall,bs.length);
+  const tr=['glass','rail','car','frosted'].includes(mat);im.castShadow=!tr;im.receiveShadow=!tr;im.userData={mat,recs:[]};
+  bs.forEach((b,i)=>{const [x0,x1,y0,y1,z0,z1]=b;o.scale.set(x1-x0,z1-z0,y1-y0);o.position.copy(W((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));o.updateMatrix();im.setMatrixAt(i,o.matrix);
+   const r={parent:groups[fl],userData:{b,mat},inst:im,idx:i};im.userData.recs.push(r);meshes.push(r);
+   if(mat==='planter'){const n=Math.max(2,Math.round((x1-x0)/1.6));for(let j=0;j<n;j++){const p=new THREE.Mesh(bushG[(j*7+i)%3],j%4==1&&fl!=='RF'?bush.b:bush.a);p.position.copy(W(x0+(j+.5)*(x1-x0)/n,(y0+y1)/2,z1+.4));p.castShadow=true;groups[fl].add(p)}}});
+  im.computeBoundingBox();im.computeBoundingSphere();groups[fl].add(im);insts.push(im)}}
+const WHITE=new THREE.Color(1,1,1);
+function tint(r,c){const im=r.inst;if(!im.instanceColor){for(let i=0;i<im.count;i++)im.setColorAt(i,WHITE)}im.setColorAt(r.idx,c||WHITE);im.instanceColor.needsUpdate=true}
 // ground, plot, road, setback lines
 const gnd=new THREE.Mesh(new THREE.PlaneGeometry(400,400),M(0xa4b893));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.02;gnd.receiveShadow=true;groups.SITE.add(gnd);
 const plot=new THREE.Mesh(new THREE.PlaneGeometry(S.plot[0],S.plot[1]),M(0xcfc8bb));plot.rotation.x=-Math.PI/2;plot.receiveShadow=true;groups.SITE.add(plot);
 const road=new THREE.Mesh(new THREE.PlaneGeometry(160,30),M(0x50565b));road.rotation.x=-Math.PI/2;road.position.set(0,.01,S.plot[1]/2+15);road.receiveShadow=true;groups.SITE.add(road);
 const dash=(pts,col)=>{const g=new THREE.BufferGeometry().setFromPoints(pts);const l=new THREE.Line(g,new THREE.LineDashedMaterial({color:col,dashSize:1,gapSize:.6}));l.computeLineDistances();groups.SITE.add(l)};
 dash([W(0,0,.06),W(BW,0,.06),W(BW,BD,.06),W(0,BD,.06),W(0,0,.06)],0xe4572e);
+
+// ---------- door leaves: hinged doors swing about their hinge, lift doors slide; toggled by the Open doors button ----------
+const doorM={door:M(0xb08a62,{roughness:.6,side:THREE.DoubleSide}),timber:M(0xa5683a,{roughness:.7,side:THREE.DoubleSide}),steel:M(0xb8bcc0,{metalness:.6,roughness:.35,side:THREE.DoubleSide})}; // double-sided so a sliced leaf still reads in plan
+const doors=[];
+for(const d of (S.doors||[])){
+  const g=new THREE.Group(),leaf=new THREE.Mesh(unit,doorM[d.mat]||MAT.timber);
+  leaf.scale.set(d.w,d.h,d.t);leaf.position.set(d.w/2,d.h/2,0);leaf.castShadow=leaf.receiveShadow=true;g.add(leaf);
+  if(d.kind==='hinge'){
+    const hd=new THREE.Mesh(unit,MAT.steel);hd.scale.set(.08,.08,d.t+.16);hd.position.set(d.w-.3,3.4,0);g.add(hd);
+    g.position.copy(W(d.hinge[0],d.hinge[1],d.z));
+    d.a0=Math.atan2(d.close[1],d.close[0]);
+    let da=Math.atan2(d.open[1],d.open[0])-d.a0;d.da=Math.atan2(Math.sin(da),Math.cos(da))*.95;
+    g.rotation.y=d.a0;
+  }else{
+    g.position.copy(W(d.start[0],d.start[1],d.z));g.rotation.y=Math.atan2(d.dir[1],d.dir[0]);
+    d.p0=g.position.clone();d.v=new THREE.Vector3(d.dir[0],0,-d.dir[1]).multiplyScalar(d.travel);
+  }
+  d.g=g;groups[d.fl].add(g);doors.push(d);
+}
+let doorT=0,doorGoal=0;
+function poseDoors(){const e=doorT<.5?2*doorT*doorT:1-(-2*doorT+2)**2/2;
+  for(const d of doors){if(d.kind==='hinge')d.g.rotation.y=d.a0+d.da*e;else d.g.position.copy(d.p0).addScaledVector(d.v,e)}}
 
 // labels
 const labs=[];
@@ -153,10 +203,10 @@ const FL=[['SITE','Site'],['GF','Ground'],['FF','First'],['SF','Second'],['RF','
 const fbox=document.getElementById('floors');
 fbox.innerHTML=FL.map(([k,n])=>`<label><input type="checkbox" id="f-${k}" checked> ${n}</label>`).join('');
 const showFloor=(k,v)=>{groups[k].visible=v;document.getElementById('f-'+k).checked=v};
-for(const [k] of FL)document.getElementById('f-'+k).addEventListener('change',e=>{groups[k].visible=e.target.checked;syncLabels()});
+for(const [k] of FL)document.getElementById('f-'+k).addEventListener('change',e=>{groups[k].visible=e.target.checked;syncLabels();reshadow()});
 const cut=document.getElementById('cut'),cutv=document.getElementById('cutv');
 const setCut=v=>{cut.value=v;clipFront.constant=v>0?OZ-v:1e4;cutv.textContent=v>0?fi(+v):'off'};
-cut.addEventListener('input',e=>setCut(+e.target.value));
+cut.addEventListener('input',e=>{setCut(+e.target.value);reshadow()});
 let labOn=false,labFloor=null;const lbl=document.getElementById('lbl');
 const syncLabels=()=>{for(const o of labs)o.visible=labOn&&groups[o.userData.fl].visible&&(!labFloor||o.userData.fl===labFloor)};
 lbl.addEventListener('change',e=>{labOn=e.target.checked;syncLabels()});
@@ -164,7 +214,7 @@ lbl.addEventListener('change',e=>{labOn=e.target.checked;syncLabels()});
 // ---------- section caps: solid dark fill where the cut passes through walls ----------
 const caps=new THREE.Group();scene.add(caps);const capM=new THREE.MeshBasicMaterial({color:0x26343b});const capS=new THREE.MeshBasicMaterial({color:0x5b6b72});
 const CUTM=['wall','slab','plinth','stair','cwall'];
-const FURN=['furn','fabric','fabric2','leather','linen','cabinet','counter','steel','screen','mirror','porcelain','rug'];const capF=new THREE.MeshBasicMaterial({color:0x8a7d6e});
+const FURN=['furn','fabric','fabric2','leather','linen','cabinet','counter','steel','screen','mirror','porcelain','rug','fibre','drape','accent','groove','lacquer'];const capF=new THREE.MeshBasicMaterial({color:0x8a7d6e});
 function capPlan(top){const h=top;for(const m of meshes){if(!m.parent.visible)continue;const [x0,x1,y0,y1,z0,z1,mat]=m.userData.b;if(!(CUTM.includes(mat)||FURN.includes(mat))||!(z0<h&&z1>h))continue;
   const c=new THREE.Mesh(unit,mat==='stair'?capS:FURN.includes(mat)?capF:capM);c.scale.set(x1-x0,.02,y1-y0);c.position.copy(W((x0+x1)/2,(y0+y1)/2,h-.02));c.userData={b:[x0,x1,y0,y1,h-.04,h],mat};caps.add(c)}}
 function capSide(xw){const xb=xw-OX;for(const m of meshes){if(!m.parent.visible)continue;const [x0,x1,y0,y1,z0,z1,mat]=m.userData.b;if(!(CUTM.includes(mat)||FURN.includes(mat))||!(x0<xb&&x1>xb))continue;
@@ -173,7 +223,10 @@ function capSide(xw){const xb=xw-OX;for(const m of meshes){if(!m.parent.visible)
 // ---------- camera presets ----------
 const tween={t:1};
 function useCam(o){cam=o?ortho:persp;ctl.enabled=!o;octl.enabled=!!o;resize()}
+let measFlat=false;
 function go(p){
+  measFlat=!!(p.ortho&&!p.iso&&p.top&&p.top<1e3);reshadow();
+  if(walking&&!p.walk)stopWalk();
   labFloor=p.labFloor||null;clipTop.constant=p.top?p.top:1e4;clipSide.constant=p.side!=null?p.side:1e4;
   for(const [k] of FL)showFloor(k,p.hide?!p.hide.includes(k):true);
   if(p.cut!=null)setCut(p.cut);else setCut(0);
@@ -181,6 +234,7 @@ function go(p){
   clearM();caps.clear();sun.castShadow=!!p.iso||!(p.top||p.side!=null);octl.enableRotate=!!p.iso;
   if(p.top&&p.top<1e3)capPlan(p.top);if(p.side!=null)capSide(p.side);
   syncLabels();for(const o of lvTags)o.visible=!!(p.ortho&&!p.top);
+  if(p.walk){useCam(false);sun.castShadow=false;startWalk(p.walk);return}
   if(p.iso){useCam(true);const tg=new THREE.Vector3(...p.at);ortho.up.set(0,1,0);ortho.position.copy(tg).add(new THREE.Vector3(1,1,1).normalize().multiplyScalar(200));octl.target.copy(tg);ortho.zoom=1;ortho.userData.h=p.h;ortho.lookAt(tg);resize();octl.update();return}
   if(p.ortho){useCam(true);ortho.position.set(...p.pos);ortho.up.set(...(p.up||[0,1,0]));octl.target.set(...p.at);ortho.zoom=1;ortho.userData.h=p.h;ortho.lookAt(...p.at);resize();octl.update();return}
   useCam(false);Object.assign(tween,{t:0,p0:persp.position.clone(),a0:ctl.target.clone(),p1:new THREE.Vector3(...p.pos),a1:new THREE.Vector3(...p.at)});
@@ -194,11 +248,12 @@ const P={
  aerial:{pos:[52,62,74],at:[0,14,-2]},
  front:{ortho:true,pos:[-5,21,200],at:[-5,21,0],h:50},
  rear:{pos:[-40,40,-70],at:[0,15,0]},
+ walk:{walk:'FF'},
  GF:planP('GF'),FF:planP('FF'),SF:planP('SF'),RF:{...planP('RF'),top:1e4},
  isoGF:isoP('GF'),isoFF:isoP('FF'),isoSF:isoP('SF'),isoRF:isoP('RF'),
  section:{ortho:true,pos:[200,21,4],at:[0,21,4],h:50,side:W(21.78,0,0).x,hide:['SITE']},
 };
-const PL=[['street','Street view'],['front','Front elevation'],['aerial','Aerial'],['rear','Rear'],['GF','Ground plan'],['FF','First plan'],['SF','Second plan'],['RF','Roof plan'],['section','Stair section'],['isoGF','Iso ground'],['isoFF','Iso first'],['isoSF','Iso second'],['isoRF','Iso roof']];
+const PL=[['street','Street view'],['front','Front elevation'],['aerial','Aerial'],['rear','Rear'],['walk','Walk inside'],['GF','Ground plan'],['FF','First plan'],['SF','Second plan'],['RF','Roof plan'],['section','Stair section'],['isoGF','Iso ground'],['isoFF','Iso first'],['isoSF','Iso second'],['isoRF','Iso roof']];
 const pre=document.getElementById('presets');
 pre.innerHTML=PL.map(([k,n])=>`<button class="pb" type="button" data-p="${k}">${n}</button>`).join('');
 const markPreset=k=>pre.querySelectorAll('.pb').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
@@ -208,13 +263,13 @@ pre.addEventListener('click',e=>{const b=e.target.closest('.pb');if(!b)return;go
 const H=(x0,x1,y0,y1,z0,z1)=>[x0,x1,y0,y1,z0,z1];
 const ITEMS=[
  {n:1,x:50,y:10,s:'match',t:'Roof pergola',d:'Full-width timber pergola on a dark steel frame over the front of the roof terrace, with planters along the railing. It sits 8\'-6" above the roof slab.',v:{pos:[24,58,62],at:[0,34,4]},hl:H(0,BW,0,16.5,32,41)},
- {n:2,x:67,y:17,s:'match',t:'Door at the back of the roof',d:'Your render shows a timber door behind the pergola. In the plan it\'s the stair head room, back right, where the stair comes up to the roof.',v:{pos:[-26,58,30],at:[5,35,-8]},hl:H(18.125,BW,22.125,BD,32,41.5)},
- {n:3,x:43,y:36,s:'match',t:'Second floor: glazed bedroom front',d:'Glazed across the front as in the render: the bedroom now sits here with a 10\'-6" sliding door onto the pergola terrace. The home theatre moved to the windowless back-left corner.',v:{pos:[-6,30,64],at:[-2,26,8]},hl:H(0.75,18.125,7.3,8.25,22,31.5)},
- {n:4,x:86,y:34,s:'differs',t:'Second floor: stone panel',d:'The render\'s stone panel lands where the plan puts the lounge\'s sliding door to the terrace. Choose one: keep the lounge door (current), or clad this bay in stone; the bedroom already has its own terrace door.',v:{pos:[22,30,60],at:[5,26,8]},hl:H(18.5,25.25,7.3,8.25,22,31.5)},
- {n:5,x:46,y:62,s:'match',t:'First floor: glazing, balcony and timber ceiling',d:'Sliding glass from the open-plan living room, a kitchen door and window, a full-width glass railing with planters, and a timber ceiling under the balcony, as in the render. The balcony is 4\'-3" deep.',v:{pos:[-8,20,62],at:[-1,16,8]},hl:H(0.75,19.0,0,5.25,12,21.5)},
- {n:6,x:86,y:58,s:'match',t:'First floor: timber slats',d:'The vertical timber slats on the right fall on the pooja\'s front wall in the north-east corner, plus a tall timber fin running up the right edge.',v:{pos:[30,20,56],at:[7,16,8]},hl:H(20.25,26.3,0,5.25,11.5,31.5)},
+ {n:2,x:67,y:17,s:'match',t:'Door at the back of the roof',d:'Your render shows a timber door behind the pergola. In the plan it\'s the stair head room, back right, where the stair comes up to the roof.',v:{pos:[16,47,40],at:[8,36,-3]},hl:H(18.125,BW,22.0,24,32,41.5)},
+ {n:3,x:43,y:36,s:'match',t:'Second floor: glazed bedroom front',d:'Glazed across the front as in the render: the bedroom now sits here with a 10\'-6" sliding door onto the pergola terrace. The home theatre moved to the windowless back-left corner.',v:{pos:[-6,29,50],at:[-5,26,10]},hl:H(2.4,13.1,7.4,8.35,22,29.1)},
+ {n:4,x:86,y:34,s:'differs',t:'Second floor: stone panel',d:'The render\'s stone panel lands where the plan puts the lounge\'s sliding door to the terrace. Choose one: keep the lounge door (current), or clad this bay in stone; the bedroom already has its own terrace door.',v:{pos:[13,29,50],at:[8.5,26,10]},hl:H(18.9,24.1,7.4,8.35,22,29.1)},
+ {n:5,x:46,y:62,s:'adapted',t:'First floor: glazing, balcony and timber ceiling',d:'Sliding glass from the open-plan living room, glass railing with planters and a timber ceiling under the balcony, as in the render. The kitchen end (9\'-9" wide) is now a utility / wash area behind a timber louvre screen, which hides the washing machine and drying from the street. The balcony is 4\'-3" deep.',v:{pos:[2,19,56],at:[2.5,16,12]},hl:[H(10.875,19.1,0,5.3,12,21.5)]},
+ {n:6,x:86,y:58,s:'match',t:'First floor: timber slats',d:'The vertical timber slats on the right fall on the pooja\'s front wall in the north-east corner, plus a tall timber fin running up the right edge.',v:{pos:[27,20,50],at:[9,17,12]},hl:[H(20.2,25.3,4.3,4.55,11.5,21.5),H(25.9,26.3,0,4.55,11.5,31.5)]},
  {n:7,x:33,y:86,s:'adapted',t:'Parking',d:'The render shows two cars side by side under the first floor. The plan does the same, but sized for two large SUVs (5.0 m × 1.95 m), which is why the parking takes the full 24\'-6" width.',v:{pos:[-14,12,58],at:[0,5,6]},hl:H(0.75,25.25,0,18,0,11.5)},
- {n:8,x:84,y:80,s:'differs',t:'Main door',d:'The render puts the main door on the front of the house next to the parking. In 26\' that leaves room for only one SUV, so the plan puts the door at the back of the parking, at the end of the 4\'-10" walkway. The staff unit has its own door from the parking.',v:{pos:[16,9,32],at:[7,5,0]},hl:H(21.5,24.5,17.9,18.85,1.5,8.5)},
+ {n:8,x:84,y:80,s:'differs',t:'Main door',d:'The render puts the main door on the front of the house next to the parking. In 26\' that leaves room for only one SUV, so the plan puts the door at the back of the parking, at the end of the 4\'-10" walkway. The staff unit has its own door from the parking.',v:{pos:[15,8,30],at:[10,4.5,0]},hl:H(21.4,24.6,17.9,18.85,1.5,8.6)},
  {n:9,x:50,y:92,s:'match',t:'Gate and compound wall',d:'A dark vertical-bar sliding gate across the front with stone-coloured gate posts, on the plot line 1\'-6" in front of the building.',v:{pos:[-6,9,62],at:[0,5,16]},hl:H(-2,28,-1.5,-0.8,0,5.5)},
  {n:10,x:8,y:52,s:'adapted',t:'Proportions',d:'The render reads as ground plus two plus a roof pergola, which matches. The true heights are 10\'-6" floor to floor on the ground floor and 10\'-0" above, with the roof slab at +32\'-0". Use Front elevation to compare like for like.',v:'front',hl:null},
 ];
@@ -224,15 +279,22 @@ ref.insertAdjacentHTML('beforeend',ITEMS.map(i=>`<button class="hs ${i.s}" type=
 list.innerHTML=ITEMS.map(i=>`<button class="it" type="button" data-n="${i.n}"><span class="n" style="background:${col[i.s]}">${i.n}</span><span><b>${i.t}<em style="color:${col[i.s]}">${i.s==='match'?'Matches':i.s==='adapted'?'Adapted':'Differs'}</em></b><span>${i.d}</span></span></button>`).join('');
 const cnt=s=>ITEMS.filter(i=>i.s===s).length;
 document.getElementById('sum').innerHTML=`<div><b style="color:var(--ok)">${cnt('match')}</b>match</div><div><b style="color:var(--warn)">${cnt('adapted')}</b>adapted</div><div><b style="color:var(--acc)">${cnt('differs')}</b>for you to decide</div>`;
-let hl=[];
-function selItem(n){
+let hl=[],hlD=[];const hlBox=new THREE.Group();scene.add(hlBox);const hlEdge=new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1));
+const hlLine=new THREE.LineBasicMaterial({color:0xe4572e,depthTest:false,transparent:true,opacity:.95}),hlFill=new THREE.MeshBasicMaterial({color:0xe4572e,transparent:true,opacity:.14,depthWrite:false});const HLC=new THREE.Color(1.35,.62,.42);
+function selItem(n){if(n!=null&&walking){stopWalk();go(P.street);markPreset('street')}
   document.querySelectorAll('.hs,.it').forEach(e=>e.classList.toggle('sel',+e.dataset.n===n));
-  for(const m of hl)m.material=m.userData.base;hl=[];
+  for(const m of hl)tint(m);hl=[];hlBox.clear();for(const [o,b] of hlD){o.material.dispose();o.material=b}hlD=[];kick();
   if(n==null)return;
   const it=ITEMS.find(i=>i.n===n);markPreset(null);
   go(typeof it.v==='string'?P[it.v]:it.v);
-  if(it.hl){const [a0,a1,b0,b1,c0,c1]=it.hl;
-    for(const m of meshes){const [x0,x1,y0,y1,z0,z1]=m.userData.b;if(x0>=a0-.01&&x1<=a1+.01&&y0>=b0-.01&&y1<=b1+.01&&z0>=c0-.01&&z1<=c1+.01){m.userData.base=m.material;const h=m.material.clone();h.emissive=new THREE.Color(0xe4572e);h.emissiveIntensity=.55;m.material=h;hl.push(m)}}}
+  if(it.hl)for(const [a0,a1,b0,b1,c0,c1] of (Array.isArray(it.hl[0])?it.hl:[it.hl])){const u=[1e9,-1e9,1e9,-1e9,1e9,-1e9];
+    for(const m of meshes){const [x0,x1,y0,y1,z0,z1]=m.userData.b;if(x0>=a0-.01&&x1<=a1+.01&&y0>=b0-.01&&y1<=b1+.01&&z0>=c0-.01&&z1<=c1+.01){tint(m,HLC);hl.push(m);
+      u[0]=Math.min(u[0],x0);u[1]=Math.max(u[1],x1);u[2]=Math.min(u[2],y0);u[3]=Math.max(u[3],y1);u[4]=Math.min(u[4],z0);u[5]=Math.max(u[5],z1)}}
+    if(u[0]<u[1]){const p=.25,box=new THREE.Group(),sx=u[1]-u[0]+2*p,sy=u[5]-u[4]+2*p,sz=u[3]-u[2]+2*p;   // orange outline around what the render point refers to
+      const f=new THREE.Mesh(unit,hlFill);f.scale.set(sx,sy,sz);box.add(f);const e=new THREE.LineSegments(hlEdge,hlLine);e.scale.set(sx,sy,sz);box.add(e);
+      box.position.copy(W((u[0]+u[1])/2,(u[2]+u[3])/2,(u[4]+u[5])/2));box.renderOrder=8;hlBox.add(box)}
+    for(const d of doors){const [px,py]=d.hinge||d.start;if(px>=a0-.01&&px<=a1+.01&&py>=b0-.2&&py<=b1+.2&&d.z>=c0-.01&&d.z<=c1)
+      d.g.traverse(o=>{if(o.isMesh){const base=o.material,h=base.clone();h.emissive=new THREE.Color(0xe4572e);h.emissiveIntensity=.55;o.material=h;hlD.push([o,base])}})}}
 }
 ref.addEventListener('click',e=>{const b=e.target.closest('.hs');if(b)selItem(+b.dataset.n)});
 list.addEventListener('click',e=>{const b=e.target.closest('.it');if(b){selItem(+b.dataset.n);if(innerWidth<900)stage.scrollIntoView({behavior:'smooth'})}});
@@ -247,14 +309,15 @@ const rc=new THREE.Raycaster(),ndc=new THREE.Vector2();
 const inside=p=>planes.every(pl=>pl.distanceToPoint(p)>=-1e-3);
 function pick(ev){
   const r=cv.getBoundingClientRect();ndc.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);rc.setFromCamera(ndc,cam);
-  const vis=meshes.filter(m=>{let o=m;while(o){if(!o.visible)return false;o=o.parent}return true});
-  const hit=rc.intersectObjects([...caps.children,...vis],false).find(h=>inside(h.point)&&!['glass','rail','car','grill'].includes(h.object.userData.mat));
+  const shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+  const vis=meshes.filter(m=>m.parent.visible);
+  const hit=rc.intersectObjects([...caps.children,...insts.filter(shown)],false).find(h=>inside(h.point)&&!['glass','rail','car','grill','frosted'].includes(h.object.userData.mat));
   if(!hit)return null;
-  const [x0,x1,y0,y1,z0,z1]=hit.object.userData.b;const p=hit.point;
+  const p=hit.point;
   // back to building feet, snap each axis to the box faces within 0.4 ft
-  let P=[p.x-OX,OZ-p.z,p.y];const flat=clipTop.constant<1e3;if(flat)P[2]=clipTop.constant;
-  const top=clipTop.constant;let cand=[...caps.children,...vis].filter(m=>!['glass','rail','car','timber','backing','planter','wood','grill','furn','fabric','fabric2','leather','linen','cabinet','counter','steel','screen','mirror','porcelain','rug'].includes(m.userData.mat)).map(m=>m.userData.b);
-  if(flat)cand=cand.filter(q=>q[4]<top+.01&&q[5]>top-4.6);
+  let P=[p.x-OX,OZ-p.z,p.y];const flat=measFlat;if(flat)P[2]=clipTop.constant;
+  const top=clipTop.constant;let cand=[...caps.children,...vis].filter(m=>!['glass','frosted','rail','car','timber','backing','planter','wood','grill','furn','fabric','fabric2','leather','linen','cabinet','counter','steel','screen','mirror','porcelain','rug','fibre','lamp','cove','drape','canvas','accent','groove','lacquer'].includes(m.userData.mat)).map(m=>m.userData.b);
+  if(flat)cand=cand.filter(q=>q[4]<top+.01&&q[5]>top-4.6);else if(top<1e3)cand=cand.map(q=>q[5]>top?[q[0],q[1],q[2],q[3],q[4],top]:q);
   const out=P.map((v,i)=>{if(flat&&i===2)return v;let best=null,bd=.45;
     for(const q of cand){let ok=true;for(let j=0;j<3;j++){if(j===i||(flat&&j===2))continue;if(P[j]<q[2*j]-.6||P[j]>q[2*j+1]+.6){ok=false;break}}
       if(!ok)continue;for(const f of [q[2*i],q[2*i+1]]){const d=Math.abs(v-f);if(d<bd){bd=d;best=f}}}
@@ -273,22 +336,105 @@ cv.addEventListener('pointerup',e=>{
   ro.innerHTML=`<b>${fi(d)}</b>${Math.round(d*304.8).toLocaleString()} mm<br>Across ${fi(dx)} · Depth ${fi(dy)} · Height ${fi(dz)}`;pA=null;
 });
 
+// ---------- walk mode: first person at eye height, collides with walls and furniture ----------
+const EYE=5.25,RAD=.85;
+const SPAWN={GF:{x:23.5,y:20.4,yaw:Math.PI*.97},FF:{x:15.5,y:21.0,yaw:-Math.PI*.42},SF:{x:20.6,y:20.4,yaw:-Math.PI*.56},RF:{x:21.5,y:20.0,yaw:-Math.PI*.6}};
+const walkAmb=new THREE.AmbientLight(0xfff4e6,.45);walkAmb.visible=false;scene.add(walkAmb);
+// a second, cooler light from the opposite side so walls facing different ways get different brightness: corners read
+const walkFill=new THREE.DirectionalLight(0xeef3ff,.9);walkFill.position.set(45,35,-30);walkFill.visible=false;scene.add(walkFill);
+// 2' vitrified floor tiles, only shown while walking (plans stay clean). Laid on the top of every floor slab.
+const tileTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#e8e0d4';g.fillRect(0,0,256,256);
+  for(let i=0;i<1400;i++){const v=200+Math.random()*40|0;g.fillStyle=`rgba(${v},${v-8},${v-20},.18)`;g.fillRect(Math.random()*256,Math.random()*256,3,3)}
+  g.fillStyle='#b9ae9f';g.fillRect(0,0,256,3);g.fillRect(0,0,3,256);
+  const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;return tx})();
+const tileM=M(0xffffff,{map:tileTex,roughness:.45});const tiles=[];
+{const tf={};for(const m of meshes){const [x0,x1,y0,y1,z0,z1,mat,fl]=m.userData.b;if(!['slab','plinth'].includes(mat)||Math.abs(z1-(S.levels[fl]??-99))>1e-3)continue;
+  const t=tf[fl]=tf[fl]||{p:[],u:[],i:[]},n=t.p.length/3,c=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],z=z1+.006;
+  for(const [x,y] of c){t.p.push(...W(x,y,z).toArray());t.u.push(x/2,y/2)}t.i.push(n,n+1,n+2,n,n+2,n+3)}
+ for(const fl in tf){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(tf[fl].p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(tf[fl].u,2));
+  g.setIndex(tf[fl].i);g.computeVertexNormals();const t=new THREE.Mesh(g,tileM);t.receiveShadow=true;t.visible=false;groups[fl].add(t);tiles.push(t)}}
+// ambient occlusion (soft darkening where surfaces meet) for the walk view only
+const composer=new EffectComposer(R);composer.addPass(new RenderPass(scene,persp));
+const ssao=new SSAOPass(scene,persp,8,8);ssao.kernelRadius=1.2;ssao.minDistance=.00005;ssao.maxDistance=.008;composer.addPass(ssao);
+composer.addPass(new OutputPass());   // soft indoor fill so ceilings aren't murky
+let walking=false,keys={};const wk={x:0,y:0,z:0,yaw:0,pitch:0,fl:'FF',obs:[]};
+const hud=document.getElementById('walkhud'),wfl=[...hud.querySelectorAll('[data-f]')];
+function obstacles(fl){const z0=S.levels[fl],o=[];
+  for(const m of meshes){const b=m.userData.b;if(['glass','frosted','rug','car'].includes(b[6]))continue;if(b[5]<=z0+.4||b[4]>=z0+5.5)continue;o.push(b)}return o}
+const blocked=(x,y)=>wk.obs.some(b=>x>b[0]-RAD&&x<b[1]+RAD&&y>b[2]-RAD&&y<b[3]+RAD);
+function placeWalk(fl){const s=SPAWN[fl];Object.assign(wk,{x:s.x,y:s.y,yaw:s.yaw,pitch:-.06,fl,z:S.levels[fl]+EYE,obs:obstacles(fl)});
+  wfl.forEach(b=>b.classList.toggle('on',b.dataset.f===fl));aimWalk();kick()}
+function startWalk(fl){walking=true;walkAmb.visible=walkFill.visible=true;tiles.forEach(t=>t.visible=true);persp.far=300;persp.fov=+wfov.value;persp.updateProjectionMatrix();ctl.enabled=false;hud.hidden=false;
+  if(!doorGoal)dbtn.click();placeWalk(fl);reshadow()}
+function stopWalk(){walking=false;walkAmb.visible=walkFill.visible=false;tiles.forEach(t=>t.visible=false);persp.far=800;keys={};persp.fov=38;persp.updateProjectionMatrix();ctl.enabled=cam===persp;hud.hidden=true;reshadow()}
+function aimWalk(){const c=Math.cos(wk.yaw),s=Math.sin(wk.yaw),cp=Math.cos(wk.pitch);
+  persp.position.copy(W(wk.x,wk.y,wk.z));const tg=W(wk.x+c*cp,wk.y+s*cp,wk.z+Math.sin(wk.pitch));persp.lookAt(tg);ctl.target.copy(tg)}
+function walkBy(f,s){const c=Math.cos(wk.yaw),sn=Math.sin(wk.yaw),dx=f*c+s*sn,dy=f*sn-s*c,free=blocked(wk.x,wk.y);
+  if(free||!blocked(wk.x+dx,wk.y))wk.x+=dx;if(free||!blocked(wk.x,wk.y+dy))wk.y+=dy}
+function walkStep(dt){
+  const sp=(keys.ShiftLeft||keys.ShiftRight)?14:6;let f=0,s=0;
+  if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(keys.KeyD)s++;if(keys.KeyA)s--;
+  if(keys.ArrowLeft||keys.KeyQ)wk.yaw+=1.9*dt;if(keys.ArrowRight||keys.KeyE)wk.yaw-=1.9*dt;
+  if(f||s){const n=Math.hypot(f,s);walkBy(f/n*sp*dt,s/n*sp*dt)}aimWalk()}
+let look=null;
+cv.addEventListener('pointerdown',e=>{if(!walking)return;look=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!walking||!look)return;wk.yaw-=(e.clientX-look[0])*.005;wk.pitch=Math.max(-1.2,Math.min(1.2,wk.pitch-(e.clientY-look[1])*.005));look=[e.clientX,e.clientY]});
+const endLook=()=>{look=null};cv.addEventListener('pointerup',endLook);cv.addEventListener('pointercancel',endLook);
+cv.addEventListener('wheel',e=>{if(!walking)return;e.preventDefault();e.stopImmediatePropagation();const st=-Math.sign(e.deltaY)*1.25;for(let i=0;i<5;i++)walkBy(st/5,0);aimWalk()},{passive:false,capture:true});
+addEventListener('keydown',e=>{if(!walking||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.code==='Escape'){const k='iso'+wk.fl;go(P[k]);markPreset(k);return}
+  keys[e.code]=true;if(/^Arrow|^Space$/.test(e.code))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{keys={}});
+wfl.forEach(b=>b.addEventListener('click',()=>placeWalk(b.dataset.f)));
+// view angle is the camera's vertical field of view; ~60-75 feels natural on a laptop, wider shows more of a room
+const wfov=document.getElementById('wfov'),wfovv=document.getElementById('wfovv');
+wfov.addEventListener('input',()=>{wfovv.textContent=wfov.value+'\u00b0';if(walking){persp.fov=+wfov.value;persp.updateProjectionMatrix();kick()}});
+const wfs=document.getElementById('wfs');
+wfs.addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.requestFullscreen?.()});
+document.addEventListener('fullscreenchange',()=>{wfs.textContent=document.fullscreenElement?'Exit full screen':'Full screen';resize()});
+hud.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=true},off=()=>{keys[k]=false};
+  b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))});
+
 // ---------- loop ----------
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);L2.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();
-  const hh=(ortho.userData.h||50)/2;ortho.left=-hh*w/h;ortho.right=hh*w/h;ortho.top=hh;ortho.bottom=-hh;ortho.updateProjectionMatrix()}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);composer.setPixelRatio(R.getPixelRatio());composer.setSize(w,h);L2.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();
+  const hh=(ortho.userData.h||50)/2;ortho.left=-hh*w/h;ortho.right=hh*w/h;ortho.top=hh;ortho.bottom=-hh;ortho.updateProjectionMatrix();kick()}
 new ResizeObserver(resize).observe(stage);
 const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dbtn=document.getElementById('dbtn');
+dbtn.addEventListener('click',()=>{doorGoal=doorGoal?0:1;dbtn.textContent=doorGoal?'Close doors':'Open doors';dbtn.setAttribute('aria-pressed',doorGoal?'true':'false');if(reduce){doorT=doorGoal;poseDoors();reshadow()}});
+// any interaction asks for a few fresh frames (orbit damping keeps asking on its own while it settles)
+for(const ev of ['pointerdown','pointerup','wheel','keydown','keyup','click','input','change'])addEventListener(ev,()=>kick(3),{capture:true,passive:true});
+addEventListener('pointermove',e=>{if(e.buttons||measuring)kick()},{capture:true,passive:true});
+// ---------- quality: High = sharp retina pixels, soft 2048 shadows, ambient occlusion in walk. Fast = 1x pixels, 1024 shadows, no AO. ----------
+const qsel=document.getElementById('qsel'),qv=document.getElementById('qv');const Q={ao:true};let frameMs=[];
+function setQ(v){const lo=v==='low'||(v==='auto'&&localStorage.getItem('fpQ')==='low');Q.ao=!lo;
+  R.setPixelRatio(lo?1:Math.min(devicePixelRatio,2));const sz=lo?1024:2048,ty=lo?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+  if(sun.shadow.mapSize.x!==sz||R.shadowMap.type!==ty){sun.shadow.mapSize.set(sz,sz);sun.shadow.map?.dispose();sun.shadow.map=null;R.shadowMap.type=ty;for(const m of [...Object.values(MAT),...Object.values(doorM),tileM])m.needsUpdate=true}
+  qv.textContent=v==='auto'?(lo?'(using Fast)':'(using High)'):'';resize();reshadow()}
+qsel.addEventListener('change',()=>setQ(qsel.value));
+// Auto: time 40 frames at start; if this machine can't hold ~25 fps at High, drop to Fast and remember it
+function bench(){frameMs=[];let n=0;const go_=()=>{kick();if(++n<45)requestAnimationFrame(go_);else{const t=frameMs.slice(5),ms=(t.at(-1)-t[0])/(t.length-1);
+  window.__ms=ms;if(qsel.value==='auto'&&ms>40){localStorage.setItem('fpQ','low');setQ('auto')}}};requestAnimationFrame(go_)}
+let lastT=performance.now();
 function frame(){
-  if(tween.t<1){tween.t=reduce?1:Math.min(1,tween.t+.025);const k=ease(tween.t);persp.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.a0,tween.a1,k)}
-  (cam===persp?ctl:octl).update();R.render(scene,cam);L2.render(scene,cam);requestAnimationFrame(frame)}
+  const nowT=performance.now(),dt=Math.min(.05,(nowT-lastT)/1000);lastT=nowT;
+  requestAnimationFrame(frame);
+  if(tween.t<1){tween.t=reduce?1:Math.min(1,tween.t+.025);const k=ease(tween.t);persp.position.lerpVectors(tween.p0,tween.p1,k);ctl.target.lerpVectors(tween.a0,tween.a1,k);kick()}
+  if(doorT!==doorGoal){doorT=doorGoal?Math.min(1,doorT+.035):Math.max(0,doorT-.035);poseDoors();reshadow()}
+  if(walking){if(look||Object.values(keys).some(Boolean))kick();walkStep(dt)}else if((cam===persp?ctl:octl).update())kick();
+  if(dirty<=0)return;dirty--;if(frameMs.length<60)frameMs.push(nowT);
+  if(walking&&Q.ao)composer.render();else R.render(scene,cam);L2.render(scene,cam)}
 persp.position.set(...P.street.pos);ctl.target.set(...P.street.at);
 resize();go(P.street);markPreset('street');tween.t=1;persp.position.set(...P.street.pos);ctl.target.set(...P.street.at);
 if(innerWidth<900)document.querySelector('.tools').open=false;
-document.getElementById('load').remove();frame();
+document.getElementById('load').remove();setQ(qsel.value);frame();if(localStorage.getItem('fpQ')!=='low')bench();
 window.__proj=(x,y,z)=>{const v=W(x,y,z).project(cam),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]};
-window.__go=k=>{go(P[k]);tween.t=1;persp.position.copy(tween.p1||persp.position);if(tween.a1)ctl.target.copy(tween.a1)};
-window.__sel=n=>{selItem(n);tween.t=1;if(tween.p1){persp.position.copy(tween.p1);ctl.target.copy(tween.a1)}};
+window.__go=k=>{kick();go(P[k]);tween.t=1;persp.position.copy(tween.p1||persp.position);if(tween.a1)ctl.target.copy(tween.a1)};
+window.__doors=v=>{doorGoal=doorT=v;poseDoors();reshadow()};
+window.__walkAt=(fl,x,y,yaw,pitch=0)=>{kick();go(P.walk);markPreset('walk');placeWalk(fl);Object.assign(wk,{x,y,yaw,pitch})};
+window.__sel=n=>{kick();selItem(n);tween.t=1;if(tween.p1){persp.position.copy(tween.p1);ctl.target.copy(tween.a1)}};
 }
 </script>
 </body>

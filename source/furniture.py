@@ -121,12 +121,14 @@ def furnish(B, LV):
             P(0.1, W - 0.1, D - 0.04, D, 3.6, 6.0, "mirror")
 
         def toilet():
-            # same wet stack on every floor; doors are on the left wall, so fittings go right and rear
+            # same wet stack on every floor; doors are on the left wall, so basin and WC go on the right,
+            # shower across the back: fixed glass between the WC and the shower, open on the left (walk-in, ~5' x 3')
             vanity(16.625, 18.125, 28.25, 30.25, "-x")
-            wc(15.875, 18.125, 30.95, 32.35, "-x")
-            box(15.75, 15.8, 33.0, 35.75, 0, 6.5, "glass")                  # shower screen
-            box(15.8, 18.125, 33.0, 35.75, 0, 0.08, "plinth")               # shower tray
-            box(17.2, 17.9, 34.9, 35.75, 6.4, 6.5, "steel")                 # rain shower
+            wc(15.875, 18.125, 30.85, 32.25, "-x")
+            box(15.25, 18.125, 32.6, 32.65, 0, 6.5, "glass")                # fixed glass: WC | shower
+            box(13.125, 18.125, 32.65, 35.75, 0, 0.06, "plinth")            # sloped shower floor / drain zone
+            box(15.9, 16.6, 34.6, 35.3, 6.4, 6.5, "steel")                  # rain shower
+            box(17.4, 18.125, 33.6, 35.0, 1.4, 1.55, "porcelain")           # fold-down seat
         return dict(box=box, bed=bed, side_table=side_table, wardrobe=wardrobe, dresser=dresser,
                     sofa=sofa, chair=chair, table=table, counter=counter, toilet=toilet, local=local)
 
@@ -138,8 +140,18 @@ def furnish(B, LV):
     g["box"](11.1, 12.4, 21.6, 22.8, 2.81, 2.84, "steel")               # sink
     g["box"](12.4, 12.55, 22.15, 22.25, 2.83, 3.5, "steel")             # tap
     g["box"](10.5, 12.75, 23.05, 25.3, 0, 5.75, "steel")                # fridge
-    g["sofa"](0.75, 3.5, 19.5, 24.0, "+x")                              # 2-seater under the window
-    g["table"](4.25, 5.75, 20.75, 22.75, h=1.4)
+    # two moulded fibre chairs either side of a small tea table, clear of the bedroom door (x 2-4.5)
+    def fibre_chair(cx, cy, face):
+        P, W, D = g["local"](cx - 0.85, cx + 0.85, cy - 0.85, cy + 0.85, face)
+        for (u, v) in ((0.2, 0.2), (W - 0.27, 0.2), (0.2, D - 0.27), (W - 0.27, D - 0.27)):
+            P(u, u + 0.07, v, v + 0.07, 0, 1.45, "steel")             # slim legs
+        P(0.05, W - 0.05, 0.05, D - 0.05, 1.45, 1.55, "fibre")        # seat shell
+        P(0.05, W - 0.05, D - 0.2, D - 0.05, 1.55, 2.9, "fibre")      # moulded back
+        for u in (0.05, W - 0.17):
+            P(u, u + 0.12, 0.35, D - 0.2, 1.55, 2.3, "fibre")         # arms flowing into the back
+    g["table"](3.75, 5.25, 20.25, 22.25, h=1.4)
+    fibre_chair(2.55, 21.25, "+x")
+    fibre_chair(6.45, 21.25, "-x")
     # servant bedroom
     g["bed"](4.0, 8.5, 29.25, 35.75, "-y")
     g["side_table"](2.35, 3.85, 34.25, 35.75, "-y")
@@ -152,9 +164,9 @@ def furnish(B, LV):
     # --- open kitchen: L along the left wall + front wall, counter run facing the living behind a parapet
     f["counter"](0.75, 2.75, 5.25, 14.75, "+x")                         # left wall run (hob end at the back)
     f["counter"](6.0, 11.125, 5.25, 7.25, "+y")                         # front wall run under the window (sink)
-    f["counter"](9.125, 11.125, 7.25, 12.75, "-x")                      # parapet run facing into the kitchen
-    f["box"](11.125, 11.5, 5.25, 12.75, 0, 3.5, "wall")                 # 3'-6" parapet towards the living
-    f["box"](11.05, 11.6, 5.25, 12.75, 3.5, 3.62, "counter")            # granite cap on the parapet
+    f["counter"](9.125, 11.125, 7.25, 10.25, "-x")                      # parapet run facing into the kitchen
+    f["box"](11.125, 11.5, 5.25, 13.25, 0, 3.5, "wall")                 # 3'-6" parapet towards the living
+    f["box"](11.05, 11.6, 5.25, 13.25, 3.5, 3.62, "counter")            # granite cap on the parapet
     # hob + chimney on the solid stretch of the left wall (window ends at 11'-6")
     f["box"](1.0, 2.45, 12.1, 14.4, 2.83, 2.87, "screen")               # 4-burner glass hob
     f["box"](0.75, 2.4, 12.0, 14.5, 5.6, 6.2, "steel")                  # chimney hood
@@ -162,43 +174,84 @@ def furnish(B, LV):
     # sink under the front window
     f["box"](7.4, 9.4, 5.55, 6.9, 2.81, 2.84, "steel")
     f["box"](8.35, 8.45, 5.35, 5.55, 2.83, 3.6, "steel")                # tap
-    f["box"](9.4, 10.9, 9.5, 11.0, 2.83, 3.85, "steel")                 # microwave on the parapet run
+    f["box"](9.4, 10.9, 7.7, 9.2, 2.83, 3.85, "steel")                  # microwave on the parapet run
     # tall unit: fridge facing the kitchen, its back continues the parapet line as a screen to the living
-    f["box"](8.5, 11.5, 12.75, 15.75, 0, 7.25, "cabinet")
-    f["box"](8.45, 8.5, 13.0, 15.5, 0.35, 6.0, "steel")                 # fridge doors
-    f["box"](8.45, 8.5, 14.22, 14.28, 0.35, 6.0, "backing")             # French-door split
+    f["box"](8.625, 11.125, 10.25, 13.25, 0, 7.25, "cabinet")           # tall unit inside the kitchen line
+    f["box"](8.575, 8.625, 10.45, 13.05, 0.35, 6.0, "steel")            # fridge doors
+    f["box"](8.57, 8.575, 11.72, 11.78, 0.35, 6.0, "backing")           # French-door split
     # wall cabinets over the left run, either side of the window
-    f["box"](0.75, 1.95, 5.25, 6.9, 5.5, 8.0, "cabinet")
-    f["box"](0.75, 1.95, 14.5, 14.75, 5.5, 8.0, "cabinet")
+    f["box"](0.75, 1.95, 5.25, 6.9, 5.5, 8.0, "lacquer")
+    f["box"](0.75, 1.95, 14.5, 14.75, 5.5, 8.0, "lacquer")
+    # --- utility / wash area (kitchen end of the balcony): machine, vessel-wash sink, ceiling drying rods
+    f["box"](0.85, 2.85, 2.45, 4.45, 0, 2.8, "porcelain")             # front-load washing machine
+    f["box"](1.35, 2.35, 2.41, 2.45, 0.9, 1.9, "screen")                # machine door
+    f["counter"](6.25, 10.45, 2.5, 4.5, "-y")                           # wash counter under the kitchen window
+    f["box"](7.0, 9.25, 2.85, 4.2, 2.81, 2.84, "steel")                 # deep vessel sink
+    f["box"](8.1, 8.2, 4.2, 4.4, 2.83, 3.6, "steel")
+    for y in (1.0, 1.6, 2.2, 2.8, 3.4):
+        f["box"](0.9, 10.2, y, y + 0.06, 8.2, 8.26, "steel")            # pulley drying rods
     # --- dining: 6-seater between the kitchen and the bedroom wall
-    f["table"](2.25, 8.25, 16.75, 20.0)
-    for cx in (3.25, 5.25, 7.25):
-        f["chair"](cx, 16.0, "+y")
-        f["chair"](cx, 20.75, "-y")
-    f["box"](4.75, 5.75, 17.9, 18.85, 6.4, 7.2, "linen")                # pendant lamp
-    f["box"](5.22, 5.28, 18.35, 18.4, 7.2, 9.5, "steel")
+    # 5' x 3' table along the left wall: seats 4 (6 with end chairs), leaves 3' clear into the kitchen,
+    # 2' to the bedroom door, and a 4'+ lane from the living room past the fridge
+    f["table"](3.25, 6.25, 16.25, 21.25)
+    for cy in (17.5, 20.0):
+        f["chair"](2.5, cy, "+x")
+        f["chair"](7.0, cy, "-x")
+    f["box"](4.25, 5.25, 18.25, 19.25, 6.4, 7.2, "linen")               # pendant lamp
+    f["box"](4.72, 4.78, 18.72, 18.78, 7.2, 9.5, "steel")
     # --- living: TV wall on the right (solid) wall, L sofa facing it
-    f["box"](25.15, 25.25, 12.0, 20.0, 0, 9.0, "timber")                # fluted TV wall panel
+    f["box"](25.15, 25.25, 12.0, 20.0, 0, 8.75, "accent")               # fluted grey-blue TV wall panel, up into the false ceiling
+    y = 12.2
+    while y < 19.9:
+        if not 12.9 < y < 19.1:
+            f["box"](25.12, 25.15, y, y + 0.05, 0.1, 8.75, "groove")
+        y += 0.3
     f["box"](23.9, 25.15, 12.5, 19.5, 0.6, 2.0, "furn")                 # floating TV cabinet
     f["box"](23.88, 23.9, 12.6, 19.4, 1.28, 1.32, "backing")
     f["box"](25.03, 25.15, 13.1, 18.9, 3.0, 6.27, "screen")             # 80" TV (5'-10" x 3'-3")
     f["sofa"](15.5, 18.5, 11.5, 19.5, "+x", arms=(False, True))         # 3 seats + corner
-    f["sofa"](18.5, 22.0, 11.5, 14.5, "+y", arms=(False, True))         # 2-seat return
+    f["sofa"](18.5, 22.0, 11.5, 14.5, "+y", arms=(True, False))         # 2-seat return, arm at the open (pooja) end
     f["box"](15.5, 18.5, 11.5, 12.3, 0, 2.8, "fabric")                  # corner back
     f["box"](16.2, 16.9, 13.6, 14.3, 1.45, 2.1, "fabric2")              # cushions
     f["box"](16.2, 16.9, 17.2, 17.9, 1.45, 2.1, "fabric2")
     f["box"](19.75, 21.75, 15.5, 19.0, 1.25, 1.4, "counter")            # centre table, stone top
     f["box"](20.0, 21.5, 15.75, 18.75, 0, 1.25, "furn")
     f["box"](17.75, 23.5, 12.25, 19.75, 0, 0.03, "rug")
-    # pooja: mandir unit on the east wall
-    f["box"](21.25, 24.25, 5.25, 6.75, 0, 2.5, "furn")
-    f["box"](21.25, 24.25, 5.25, 5.4, 2.5, 6.5, "timber")
-    f["box"](21.25, 24.25, 5.25, 6.5, 6.5, 6.75, "furn")
+    # pooja: wooden enclosure on the two living-room sides instead of 4½" brick. Walnut frame, open teak slats
+    # (jali feel: light and the lamp glow pass through), mid rail, crown cap; stops 1'-9" under the 9'-6" ceiling (7'-9" tall).
+    PX0, PY1, T, H = 19.875, 10.125, 0.2, 7.75            # outer faces of the old walls; 2.4" thick panels
+    DY0, DY1 = 6.5, 9.0                                   # door opening on the living side (pair of leaves)
+    f["box"](PX0, PX0 + 0.3, PY1 - 0.3, PY1, 0, H, "furn")                # corner post
+    f["box"](PX0, PX0 + T, 5.25, 5.55, 0, H, "furn")                      # post against the front wall
+    f["box"](24.95, 25.25, PY1 - T, PY1, 0, H, "furn")                    # post against the right wall
+    for (y0, y1) in ((5.55, DY0), (DY1, PY1 - 0.3)):                       # side wall, either side of the door
+        f["box"](PX0, PX0 + T, y0, y1, 0, 0.45, "furn")                   # plinth
+        f["box"](PX0, PX0 + T, y0, y1, 3.0, 3.15, "furn")                 # mid rail
+        y = y0 + 0.08
+        while y + 0.12 <= y1 - 0.05:
+            f["box"](PX0 + 0.04, PX0 + T - 0.04, y, y + 0.12, 0.45, H - 0.5, "timber"); y += 0.26
+    f["box"](PX0, PX0 + T, DY0 - 0.1, DY0, 0, H, "furn")                  # door jambs
+    f["box"](PX0, PX0 + T, DY1, DY1 + 0.1, 0, H, "furn")
+    f["box"](PX0, PX0 + T, DY0, DY1, 7.0, H - 0.5, "furn")                # solid header over the door
+    f["box"](PX0 + 0.3, 24.95, PY1 - T, PY1, 0, 0.45, "furn")             # back wall
+    f["box"](PX0 + 0.3, 24.95, PY1 - T, PY1, 3.0, 3.15, "furn")
+    x = PX0 + 0.38
+    while x + 0.12 <= 24.9:
+        f["box"](x, x + 0.12, PY1 - T + 0.04, PY1 - 0.04, 0.45, H - 0.5, "timber"); x += 0.26
+    f["box"](PX0, PX0 + T, 5.25, PY1, H - 0.5, H - 0.25, "furn")          # top rails
+    f["box"](PX0, 25.25, PY1 - T, PY1, H - 0.5, H - 0.25, "furn")
+    f["box"](PX0 - 0.1, PX0 + T + 0.1, 5.25, PY1 + 0.1, H - 0.25, H, "furn")   # crown cap, slight overhang
+    f["box"](PX0 - 0.1, 25.25, PY1 - T - 0.1, PY1 + 0.1, H - 0.25, H, "furn")
+    # mandir unit on the east wall
+    f["box"](21.75, 24.75, 5.25, 6.75, 0, 2.5, "furn")                 # clear of the pooja door leaves
+    f["box"](21.75, 24.75, 5.25, 5.4, 2.5, 6.5, "timber")
+    f["box"](21.75, 24.75, 5.25, 6.5, 6.5, 6.75, "furn")
     # --- bedroom
     f["bed"](2.5, 7.5, 29.25, 35.75, "-y")
     f["side_table"](0.85, 2.35, 34.25, 35.75, "-y")
     f["side_table"](7.65, 9.15, 34.25, 35.75, "-y")
-    f["wardrobe"](7.5, 9.5, 23.75, 28.75, "-x", mirror_door=0)
+    f["wardrobe"](7.5, 9.5, 23.75, 26.75, "-x", mirror_door=0)           # 3' unit: 2'-6" clear to the bed corner
+    f["wardrobe"](9.55, 12.7, 33.75, 35.75, "-y", mirror_door=1)         # + 3'-2" unit in the toilet niche (more storage overall)
     f["dresser"](0.75, 2.25, 23.95, 26.45, "+x")
     f["toilet"]()
 
@@ -212,14 +265,16 @@ def furnish(B, LV):
     s["dresser"](13.75, 16.25, 8.25, 9.75, "+y")
     s["box"](3.5, 9.5, 9.25, 11.75, 0, 0.03, "rug")
     # home theatre at the back-left: no windows, screen on the rear wall, two rows of recliners
-    s["box"](1.25, 9.0, 35.65, 35.75, 2.0, 6.35, "screen")              # ~106" screen
-    s["box"](1.25, 9.0, 34.75, 35.65, 0, 1.0, "furn")                   # speaker console
-    s["box"](0.75, 9.5, 19.0, 22.5, 0, 0.6, "plinth")                   # riser for the back row
-    for x in (0.875, 3.625, 6.375):
+    # 2 x 2 recliners against the left side, 2'-6" aisle along the right from the door; back pair on a 7" riser
+    s["box"](1.0, 8.0, 35.65, 35.75, 2.0, 5.95, "screen")               # ~96" screen, centred on the seats
+    s["box"](1.0, 8.0, 34.75, 35.65, 0, 1.0, "furn")                    # speaker console
+    s["box"](0.75, 7.0, 19.0, 22.5, 0, 0.6, "plinth")                   # riser for the back row
+    s["box"](7.0, 7.1, 19.0, 22.5, 0.6, 3.0, "steel")                   # handrail post at the riser edge
+    for x in (1.5, 4.25):
         s["sofa"](x, x + 2.75, 25.25, 28.25, "+y", mat="leather")
         s["sofa"](x, x + 2.75, 19.25, 22.25, "+y", mat="leather", dz=0.6)
     s["box"](10.0, 12.5, 34.25, 35.75, 0, 3.5, "furn")                  # AV rack / storage in the niche
     # family lounge: 3-seater under the window on the right wall
-    s["sofa"](22.25, 25.25, 11.5, 17.5, "-x")
+    s["sofa"](22.25, 25.25, 11.5, 17.5, "-x", mat="fabric2")
     s["side_table"](23.75, 25.25, 17.75, 19.25, "-x")
     s["toilet"]()

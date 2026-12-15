@@ -63,7 +63,7 @@
      ],
      "kind": "parking",
      "sketch": "18'\u00d718'",
-     "note": "2 large SUVs + 4'10\" walkway to foyer",
+     "note": "Two big SUVs side by side, and a 4'-10\" walkway past them to the main door",
      "dims": null
     },
     {
@@ -76,7 +76,7 @@
      ],
      "kind": "circ",
      "sketch": "8'\u00d714'",
-     "note": "Main door from walkway; leads only to lift and stair",
+     "note": "The main door opens here, and it only leads to the lift and stair",
      "dims": null
     },
     {
@@ -102,7 +102,7 @@
      ],
      "kind": "room",
      "sketch": "10'\u00d77'6\"",
-     "note": "Own entrance from the parking; no door to the foyer",
+     "note": "Staff unit with its own door from the parking, so the house locks off completely",
      "dims": null
     },
     {
@@ -229,16 +229,29 @@
    ],
    "rooms": [
     {
-     "name": "Balcony",
+     "name": "Utility / wash",
      "rect": [
       0.75,
+      0.25,
+      10.5,
+      4.5
+     ],
+     "kind": "open",
+     "sketch": null,
+     "note": "Kitchen end of the balcony: washing machine, vessel sink and drying rods, hidden from the street behind timber louvres. Solid door from the kitchen, opening out",
+     "dims": null
+    },
+    {
+     "name": "Balcony",
+     "rect": [
+      10.875,
       0.25,
       25.25,
       4.5
      ],
      "kind": "open",
      "sketch": "20'\u00d75'",
-     "note": null,
+     "note": "Off the living room through a glass slider, glass railing and planters",
      "dims": null
     },
     {
@@ -251,7 +264,7 @@
      ],
      "kind": "zone",
      "sketch": "10'\u00d712'",
-     "note": "Open; island counter faces the living area",
+     "note": "Open kitchen; the counter run sits behind a 3'-6\" parapet facing the living room",
      "dims": null
     },
     {
@@ -264,7 +277,7 @@
      ],
      "kind": "zone",
      "sketch": "10'\u00d710'",
-     "note": "Open to kitchen and living",
+     "note": "Four-seater, kept narrow so there's 3' to walk into the kitchen",
      "dims": null
     },
     {
@@ -277,14 +290,14 @@
      ],
      "kind": "zone",
      "sketch": "16'\u00d714'",
-     "note": "Open; wraps the pooja; lift and stair open into it",
+     "note": "L-shaped sofa facing an 80\" TV; the lift and stair open straight into it",
      "dims": "14'-1\u00bd\" \u00d7 12'-9\""
     },
     {
      "name": "",
      "rect": [
       19.875,
-      10.625,
+      10.125,
       25.25,
       18.0
      ],
@@ -335,15 +348,15 @@
     {
      "name": "Pooja",
      "rect": [
-      20.25,
+      19.875,
       5.25,
       25.25,
-      10.25
+      10.125
      ],
      "kind": "room",
-     "sketch": "5'\u00d75'",
-     "note": "North-east corner; idol on the east wall",
-     "dims": null
+     "sketch": "5'\u00d74'-8\"",
+     "note": "North-east corner, mandir on the east wall. A slatted wooden enclosure, 7'-9\" tall, rather than brick walls",
+     "dims": "5'-2\" \u00d7 4'-8\""
     },
     {
      "name": "Corridor",
@@ -355,7 +368,7 @@
      ],
      "kind": "circ",
      "sketch": null,
-     "note": "Guests reach the toilet without entering the bedroom",
+     "note": "Guests get to the toilet without going through the bedroom",
      "dims": "2'-10\u00bd\" wide"
     },
     {
@@ -368,7 +381,7 @@
      ],
      "kind": "room",
      "sketch": "14'\u00d712'",
-     "note": "Plus 3'-3\" \u00d7 4'-7\u00bd\" wardrobe niche at the back",
+     "note": "My parents' room, with its own toilet; wardrobe niche at the back",
      "dims": null
     },
     {
@@ -394,7 +407,7 @@
      ],
      "kind": "wet",
      "sketch": "6'\u00d78'",
-     "note": "Two doors: corridor and bedroom",
+     "note": "Doors from the corridor and the bedroom; the bedroom door opens out so a fall can't block it",
      "dims": null
     },
     {
@@ -442,13 +455,49 @@
      0.75,
      5.25,
      2.75,
+     14.75
+    ],
+    [
+     2.75,
+     5.25,
+     11.125,
+     7.25
+    ],
+    [
+     9.125,
+     7.25,
+     11.125,
+     10.25
+    ],
+    [
+     8.625,
+     10.25,
+     11.125,
      13.25
     ],
     [
-     8.75,
-     6.25,
-     10.75,
-     12.25
+     11.125,
+     5.25,
+     11.5,
+     13.25
+    ],
+    [
+     19.875,
+     5.25,
+     20.075,
+     6.5
+    ],
+    [
+     19.875,
+     9.0,
+     20.075,
+     10.125
+    ],
+    [
+     20.075,
+     9.925,
+     25.25,
+     10.125
     ]
    ],
    "doors": [
@@ -465,12 +514,6 @@
      5.25
     ],
     [
-     19.875,
-     6.5,
-     20.25,
-     9.0
-    ],
-    [
      3.0,
      23.375,
      6.0,
@@ -484,9 +527,9 @@
     ],
     [
      12.75,
-     32.0,
+     31.125,
      13.125,
-     34.5
+     33.625
     ],
     [
      14.0,
@@ -543,7 +586,7 @@
      ],
      "kind": "room",
      "sketch": "14'\u00d712'",
-     "note": "Sliding door onto the pergola terrace; back door to the lobby and toilet",
+     "note": "Sliding door onto the pergola terrace; back door to the lobby and the toilet",
      "dims": null
     },
     {
@@ -556,7 +599,7 @@
      ],
      "kind": "circ",
      "sketch": null,
-     "note": "Stair and lift arrive here; bedroom and terrace open off it",
+     "note": "The stair and lift arrive here; the bedroom and terrace open off it",
      "dims": null
     },
     {
@@ -582,7 +625,7 @@
      ],
      "kind": "circ",
      "sketch": null,
-     "note": "Door at the passage end; bedroom, theatre and toilet open off it",
+     "note": "Bedroom, theatre and toilet all open off it",
      "dims": "2'-10\u00bd\" wide"
     },
     {
@@ -595,7 +638,7 @@
      ],
      "kind": "room",
      "sketch": "16'\u00d720'",
-     "note": "No windows; screen on the rear wall, two rows of recliners",
+     "note": "Windowless back corner; 2\u00d72 recliners, back row on a raised step",
      "dims": null
     },
     {
@@ -621,7 +664,7 @@
      ],
      "kind": "wet",
      "sketch": "6'\u00d78'",
-     "note": "Off the lobby: shared by the bedroom and the theatre",
+     "note": "Shared by the bedroom and the theatre; skylight over the shower",
      "dims": null
     },
     {
