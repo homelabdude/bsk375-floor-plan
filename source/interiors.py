@@ -94,7 +94,7 @@ def dress(B, LV, CEIL, mask, greedy):
     grid(g, 13.125, 18.75, 25.25, 22.125, step=4.0, inset=1.0)  # foyer: a single line down the middle
     grid(g, 13.125, 27.875, 18.125, 35.75, step=3.5, inset=1.1)  # toilet
 
-    # ====================== FIRST FLOOR (parents' home) ======================
+    # ====================== FIRST FLOOR (self-contained home) ======================
     f = "FF"
     open_plan = [(0.75, 5.25, 11.125, 23.375), (11.125, 5.25, 19.875, 18.0), (19.875, 5.25, 25.25, 18.0),
                  (11.125, 18.0, 25.25, 22.125)]
@@ -110,7 +110,7 @@ def dress(B, LV, CEIL, mask, greedy):
     # pooja: two warm downlights over the mandir
     for x in (22.25, 24.25):
         spot(f, x, 6.0, zb)
-    # parents' bedroom
+    # FF bedroom
     bed_tray = (2.25, 25.25, 8.0, 34.25)
     zbb = false_ceiling(f, [(0.75, 23.75, 9.5, 35.75)], [bed_tray])
     grid(f, 9.875, 23.375, 12.75, 30.75, step=3.5, inset=1.0)   # corridor

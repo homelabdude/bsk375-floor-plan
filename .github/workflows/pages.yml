@@ -31,20 +31,65 @@ jobs:
           <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Duplex 3D model - 30'x40' east-facing G+2</title>
+            <title>30×40 duplex: 3D model and plans</title>
             <style>
-              body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
-              a { display: block; font-size: 1.15rem; margin: .75rem 0; }
-              small { color: #666; }
+              :root { --ink:#1f2a30; --mute:#5f6f78; --line:#dfe5e8; --accent:#4f6d80; --bg:#f6f4f0; }
+              * { box-sizing:border-box; }
+              body { margin:0; font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+              header { background:#26343c; color:#fff; padding:3rem 1.25rem 2.5rem; }
+              header div, main { max-width:54rem; margin:0 auto; }
+              h1 { margin:0 0 .4rem; font-size:clamp(1.6rem,4vw,2.2rem); letter-spacing:-.01em; }
+              header p { margin:0; color:#b8c8d0; max-width:40rem; }
+              .facts { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.25rem; padding:0; list-style:none; }
+              .facts li { background:rgba(255,255,255,.1); border-radius:999px; padding:.25rem .8rem; font-size:.85rem; }
+              main { padding:2rem 1.25rem 3rem; }
+              table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06),0 6px 24px rgba(0,0,0,.05); }
+              th, td { text-align:left; padding:1rem 1.1rem; vertical-align:top; border-bottom:1px solid var(--line); }
+              thead th { background:#eef2f4; font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); }
+              tbody tr:last-child td { border-bottom:0; }
+              tbody tr:hover { background:#fafbfb; }
+              td a { color:var(--accent); font-weight:600; text-decoration:none; font-size:1.05rem; }
+              td a:hover { text-decoration:underline; }
+              .tag { display:inline-block; margin-top:.3rem; font-size:.75rem; color:var(--mute); background:#eef2f4; border-radius:4px; padding:.05rem .4rem; }
+              td p { margin:0; color:var(--mute); }
+              footer { margin-top:1.5rem; font-size:.85rem; color:var(--mute); }
+              @media (max-width:560px) { thead { display:none; } tr, td { display:block; } td:first-child { padding-bottom:.2rem; border-bottom:0; } td:last-child { padding-top:0; } }
             </style>
           </head>
           <body>
-            <h1>Duplex 3D model</h1>
-            <p><small>30'x40' east-facing G+2</small></p>
-            <a href="Duplex%203D%20viewer.html">3D viewer</a>
-            <a href="Floor%20plans.html">Floor plans and notes</a>
-            <a href="README.txt">README</a>
-            <a href="data/model.json">data/model.json</a>
+            <header><div>
+              <h1>30×40 duplex: 3D model and plans</h1>
+              <p>An east-facing G+2 house in Bengaluru: parking and a staff unit on the ground floor, a self-contained home on the first floor, a bedroom and home theatre on the second, and a pergola terrace on the roof.</p>
+              <ul class="facts"><li>30' × 40' plot</li><li>East facing</li><li>G + 2 + roof</li><li>Lift + stair</li></ul>
+            </div></header>
+            <main>
+              <table>
+                <thead><tr><th style="width:34%">Open</th><th>What it is</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><a href="Duplex%203D%20viewer.html">3D viewer</a><br><span class="tag">Interactive · works offline</span></td>
+                    <td><p>The whole house in 3D, furnished and lit. Orbit around it, cut it open floor by floor, measure anything, open and close doors, or switch to walk mode and move through each floor at eye height. The numbered markers on the original render fly to the matching spot in the model.</p></td>
+                  </tr>
+                  <tr>
+                    <td><a href="Floor%20plans.html">Floor plans and notes</a><br><span class="tag">To-scale plans · design notes</span></td>
+                    <td><p>Plans of all four levels inside the plot and setbacks, how each floor is meant to work, the decisions made so far, a room-by-room size table, floor and ceiling levels, and the points still open with the engineer.</p></td>
+                  </tr>
+                  <tr>
+                    <td><a href="README.txt">README</a><br><span class="tag">Plain text</span></td>
+                    <td><p>How to use the viewer (controls, walk mode, quality setting) and how the files are generated from the source scripts.</p></td>
+                  </tr>
+                  <tr>
+                    <td><a href="data/model.json">model.json</a><br><span class="tag">Data · JSON</span></td>
+                    <td><p>The underlying model: every room, wall, door and window with its coordinates in feet. Both the plans and the 3D viewer are built from this.</p></td>
+                  </tr>
+                  <tr>
+                    <td><a href="data/scene.json">scene.json</a><br><span class="tag">Data · JSON</span></td>
+                    <td><p>The 3D geometry the viewer draws: about 1,400 boxes for walls, slabs, furniture and fittings, plus room labels and door hinges.</p></td>
+                  </tr>
+                </tbody>
+              </table>
+              <footer>Everything here is generated from the same model, so sizes match across the plans and the 3D view.</footer>
+            </main>
           </body>
           </html>
           EOF

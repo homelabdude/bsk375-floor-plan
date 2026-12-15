@@ -57,9 +57,9 @@ LEAVES = [
  ("GF", (12.75, 29.0, 13.125, 31.5), "hi", "+x", "door", 1),    # staff toilet (opens in)
  ("FF", (3.0, 4.5, 6.0, 5.25), "lo", "-y", "timber", 1),        # kitchen -> utility: solid door, opens out
  ("FF", (19.875, 6.5, 20.075, 9.0), "lo", "+x", "timber", 2),   # pooja: pair of leaves in the wooden enclosure
- ("FF", (3.0, 23.375, 6.0, 23.75), "hi", "+y", "door", 1),      # parents' bedroom (hinge right, clear of the dresser stool)
+ ("FF", (3.0, 23.375, 6.0, 23.75), "hi", "+y", "door", 1),      # FF bedroom (hinge right, clear of the dresser stool)
  ("FF", (12.75, 28.0, 13.125, 30.5), "lo", "+x", "door", 1),    # guest corridor -> toilet (opens in)
- ("FF", (12.75, 31.125, 13.125, 33.625), "hi", "-x", "door", 1),    # bedroom -> toilet: opens OUT, so a fall can't block it
+ ("FF", (12.75, 31.125, 13.125, 33.625), "hi", "-x", "door", 1),    # bedroom -> toilet: opens OUT, so nothing inside can block it
  ("SF", (18.125, 11.5, 18.5, 14.5), "hi", "-x", "door", 1),     # lounge -> bedroom
  ("SF", (10.125, 18.625, 12.625, 19.0), "hi", "-y", "door", 1), # bedroom -> lobby
  ("SF", (12.75, 19.4, 13.125, 21.9), "lo", "+x", "door", 1),    # lobby -> passage (opens out, clear of the lift)

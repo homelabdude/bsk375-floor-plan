@@ -20,47 +20,79 @@ button,input{font:inherit}
 <body>
 <style>
 .app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;height:100dvh}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto;height:auto}}
-.stage{position:relative;overflow:hidden;background:#dfe9ee}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto}}
+.stage{position:relative;overflow:hidden;background:linear-gradient(#bfd3df,#eef1ee)}
+@media(max-width:900px){.stage{height:72vh;height:72svh;min-height:420px}}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 60%,rgba(20,35,45,.14))}
 #c{display:block;width:100%;height:100%;touch-action:none}
-.top{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
-@media(max-width:900px){.top{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.top .pb{flex:none}}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(16,30,40,.08),0 8px 28px rgba(16,30,40,.12);color:#13232b}
+.ui{transition:opacity .25s,visibility .25s,transform .25s}
+.stage.clean .ui{opacity:0;visibility:hidden;pointer-events:none}
+.stage.clean .top{transform:translateY(-8px)}.stage.clean .tools,.stage.clean .walkhud{transform:translateY(8px)}
+.top{position:absolute;left:12px;right:112px;top:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none;z-index:2}
 .top>*{pointer-events:auto}
-.pb{border:0;background:rgba(255,255,255,.92);color:#13232b;padding:8px 12px;border-radius:8px;min-height:38px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15);font-size:14px}
+.seg{display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px}
+.seg>i{font:600 10px/1 Inter,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.08em;color:#5b6b72;padding:0 6px 0 8px}
+.seg .pb{background:none;box-shadow:none;min-height:32px;padding:6px 10px;border-radius:9px;font-size:13px;font-weight:500}
+.seg .pb:hover{background:rgba(19,35,43,.07)}.seg .pb.on{background:#13232b;color:#fff}
+@media(max-width:900px){.top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;right:12px;top:58px;padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.top::-webkit-scrollbar{display:none}.seg{flex:none}.top::after{content:"";flex:0 0 24px}}
+.corner{position:absolute;right:12px;top:12px;display:flex;gap:8px;z-index:3}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;padding:0}
+.ib svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib:hover{background:rgba(255,255,255,.92)}.ib .slash{display:none}.stage.clean .ib .slash{display:inline}
+.walkhud input[type=range]{accent-color:#e4572e}#wfs{display:none}
+.stage.clean .ib.hide{background:#13232b;color:#fff;border-color:#13232b}
+.pb{border:0;background:rgba(255,255,255,.85);color:#13232b;padding:7px 12px;border-radius:9px;min-height:34px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08);font-size:13px}
 .pb:hover{background:#fff}.pb.on{background:#13232b;color:#fff}
-.pb:focus-visible,.chip:focus-visible,.it:focus-visible,.hs:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.walkhud{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.94);color:#13232b;padding:10px 12px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:13px;max-width:300px}
-.walkhud[hidden]{display:none}.walkhud .wrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.walkhud .wpad{display:grid;grid-template-columns:repeat(3,44px);gap:4px;justify-content:center}.walkhud .wpad .pb{padding:0;touch-action:none;user-select:none}
-.walkhud .wtip{color:#4a5a62;line-height:1.4}
-.tools{position:absolute;left:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.94);color:#13232b;padding:10px 12px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.18);max-width:calc(100% - 20px);font-size:14px}
-.tools summary{cursor:pointer;font-weight:600;min-height:26px}.tools:not([open]){padding:6px 12px}.tools .row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
-.tools label{display:flex;gap:5px;align-items:center;cursor:pointer;min-height:30px}
+.pb:focus-visible,.chip:focus-visible,.it:focus-visible,.hs:focus-visible,.ib:focus-visible,.tools summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.walkhud{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;font-size:13px;max-width:320px;z-index:2}
+.walkhud[hidden]{display:none}.walkhud .wrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.walkhud .wrow b{margin-right:2px}
+.walkhud .wpad{display:grid;grid-template-columns:repeat(3,46px);gap:5px;justify-content:center}.walkhud .wpad .pb{padding:0;min-height:42px;touch-action:none;user-select:none}
+.walkhud .wtip{color:#4a5a62;line-height:1.4;font-size:12px}
+@media(pointer:coarse){.walkhud .wtip{display:none}}
+@media(max-width:900px){.walkhud{left:12px;right:12px;max-width:none;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:flex-end}.walkhud .wrow:first-child{flex:1 1 100%}.walkhud .wrow:nth-child(3){flex:1 1 140px}.walkhud input[type=range]{width:90px}}
+.tools{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;max-width:calc(100% - 24px);max-height:calc(100% - 120px);overflow:auto;font-size:13px;z-index:2}
+.tools summary{cursor:pointer;font-weight:600;min-height:24px;list-style:none;display:flex;align-items:center;gap:8px}
+.tools summary::-webkit-details-marker{display:none}
+.tools summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;margin-right:2px}
+.tools[open] summary::before{transform:rotate(45deg) translate(-2px,-2px)}
+.tools:not([open]){padding:9px 14px}.tools .row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.tools .row+.row{border-top:1px solid rgba(19,35,43,.08);padding-top:9px}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:30px}
 .tools input[type=range]{width:150px;accent-color:#e4572e}
-.tools input[type=checkbox]{width:18px;height:18px;accent-color:#13232b}
-.readout{position:absolute;right:10px;bottom:10px;background:#13232b;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;max-width:290px;display:none}
+.tools input[type=checkbox]{width:17px;height:17px;accent-color:#13232b}
+.tools select{font:inherit;border:1px solid rgba(19,35,43,.18);border-radius:8px;padding:4px 8px;background:rgba(255,255,255,.8);color:#13232b}
+.tools .pb{background:rgba(255,255,255,.9)}
+@media(max-width:900px){.stage.walking .tools{display:none}.tools{bottom:12px}.tools input[type=range]{width:110px}}
+.readout{position:absolute;right:12px;bottom:12px;background:rgba(19,35,43,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;max-width:290px;display:none;box-shadow:0 8px 28px rgba(16,30,40,.25);z-index:2}
 .readout b{font:700 22px/1.1 Archivo,sans-serif;display:block}
-.lab{font:600 12px Inter,sans-serif;color:#13232b;background:rgba(255,255,255,.88);padding:2px 6px;border-radius:5px;white-space:nowrap;pointer-events:none;text-align:center;line-height:1.25}
-.lab span{display:block;font-weight:400;color:#e4572e;font-size:11px}
-.mlab{font:700 13px Inter,sans-serif;color:#fff;background:#e4572e;padding:2px 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
+@media(max-width:900px){.readout{bottom:64px;max-width:calc(100% - 24px)}}
+.lab{font:600 11px/1.25 Inter,sans-serif;color:#1b2b33;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.55);padding:3px 8px;border-radius:999px;white-space:nowrap;pointer-events:none;text-align:center;box-shadow:0 1px 6px rgba(16,30,40,.1);transition:opacity .2s;letter-spacing:.01em}
+.lab span{display:block;font-weight:500;color:#4f6d80;font-size:10px;font-variant-numeric:tabular-nums}
+.lab:has(span){border-radius:9px}
+.lab.hid{opacity:0}
+.lab.lv{border-radius:6px;background:rgba(255,255,255,.62);border-left:3px solid #e4572e}
+@media(max-width:600px){.lab{font-size:10px;padding:2px 6px}.lab span{font-size:9px}}
+.mlab{font:700 13px Inter,sans-serif;color:#fff;background:#e4572e;padding:3px 9px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .load{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:#13232b}
 </style>
 <div class="app">
 <div class="stage" id="stage">
 <canvas id="c" aria-label="3D model of the house"></canvas>
 <div class="load" id="load">Loading the 3D model…</div>
-<div class="top" id="presets"></div>
-<div class="walkhud" id="walkhud" hidden><div class="wrow"><b>Walk</b><button class="pb" type="button" data-f="GF">Ground</button><button class="pb" type="button" data-f="FF">First</button><button class="pb" type="button" data-f="SF">Second</button><button class="pb" type="button" data-f="RF">Roof</button></div>
+<div class="top ui" id="presets"></div>
+<div class="corner"><button class="ib glass hide" id="hidebtn" type="button" aria-pressed="false" aria-label="Hide controls" title="Hide controls (H)"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button><button class="ib glass" id="fsbtn" type="button" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div class="walkhud glass ui" id="walkhud" hidden><div class="wrow"><b>Walk</b><button class="pb" type="button" data-f="GF">Ground</button><button class="pb" type="button" data-f="FF">First</button><button class="pb" type="button" data-f="SF">Second</button><button class="pb" type="button" data-f="RF">Roof</button></div>
 <div class="wpad"><span></span><button class="pb" type="button" data-k="KeyW" aria-label="Forward">&#9650;</button><span></span><button class="pb" type="button" data-k="ArrowLeft" aria-label="Turn left">&#9664;</button><button class="pb" type="button" data-k="KeyS" aria-label="Back">&#9660;</button><button class="pb" type="button" data-k="ArrowRight" aria-label="Turn right">&#9654;</button></div>
 <div class="wrow"><label>View angle <input type="range" id="wfov" min="45" max="100" step="1" value="72"></label><span id="wfovv">72&deg;</span><button class="pb" type="button" id="wfs">Full screen</button></div>
 <div class="wtip">W A S D or arrow keys to move, drag to look, scroll to step, hold Shift to hurry. Esc leaves.</div></div>
-<details class="tools" open><summary>Controls</summary>
+<details class="tools glass ui" open><summary>Controls</summary>
 <div class="row" id="floors"></div>
 <div class="row"><label>Slice from front <input type="range" id="cut" min="0" max="36" step="0.25" value="0"></label><span id="cutv">off</span></div>
 <div class="row"><button class="pb" id="mbtn" type="button">Measure</button><button class="pb" id="mclr" type="button">Clear</button><button class="pb" id="dbtn" type="button" aria-pressed="false">Open doors</button><label><input type="checkbox" id="lbl"> Room labels</label></div>
 <div class="row"><label>Quality <select id="qsel"><option value="auto">Auto</option><option value="high">High</option><option value="low">Fast (older laptops)</option></select></label><span id="qv"></span></div>
 </details>
-<div class="readout" id="ro"></div>
+<div class="readout ui" id="ro"></div>
 </div>
 
 <style>
@@ -115,8 +147,10 @@ const stage=document.getElementById('stage'),cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.autoUpdate=false;R.shadowMap.type=THREE.PCFSoftShadowMap;R.localClippingEnabled=true;
 R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
-const L2=new CSS2DRenderer();L2.domElement.style.cssText='position:absolute;inset:0;pointer-events:none';stage.appendChild(L2.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe9ee);
+const L2=new CSS2DRenderer();L2.domElement.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:1';stage.appendChild(L2.domElement);
+const scene=new THREE.Scene();
+scene.background=(()=>{const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
+ gr.addColorStop(0,'#a9c3d3');gr.addColorStop(.55,'#dce7ec');gr.addColorStop(1,'#f2f0ea');g.fillStyle=gr;g.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
 scene.add(new THREE.HemisphereLight(0xf4f8ff,0x8a8070,1.1));
 const sun=new THREE.DirectionalLight(0xfff1dc,2.2);sun.position.set(-30,60,55);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:200});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;scene.add(sun);
@@ -194,10 +228,15 @@ function poseDoors(){const e=doorT<.5?2*doorT*doorT:1-(-2*doorT+2)**2/2;
 const labs=[];
 for(const l of S.labels){const d=document.createElement('div');d.className='lab';d.innerHTML='';const t=document.createElement('div');t.textContent=l.name;d.appendChild(t);
  if(l.w>3.5){const s=document.createElement('span');s.textContent=l.dims||`${fi(l.w)} × ${fi(l.d)}`;d.appendChild(s)}
- const o=new CSS2DObject(d);o.position.copy(W(l.x,l.y,l.z+.3));o.userData.fl=l.fl;o.visible=false;scene.add(o);labs.push(o)}
+ const o=new CSS2DObject(d);o.position.copy(W(l.x,l.y,l.z+.3));o.userData.fl=l.fl;o.userData.a=(l.w||1)*(l.d||1);o.visible=false;scene.add(o);labs.push(o)}
 
 const lvTags=[];for(const [n,z] of [['Ground floor +1\'-6"',1.5],['First floor +12\'-0"',12],['Second floor +22\'-0"',22],['Roof +32\'-0"',32],['Head room top +41\'-6"',41.5]]){
- const d=document.createElement('div');d.className='lab';d.textContent=n;d.style.borderLeft='3px solid #e4572e';const o=new CSS2DObject(d);o.position.copy(W(BW+1.5,BD+3,z));o.center.set(0,1);o.visible=false;scene.add(o);lvTags.push(o)}
+ const d=document.createElement('div');d.className='lab lv';d.textContent=n;const o=new CSS2DObject(d);o.position.copy(W(BW+1.5,BD+3,z));o.center.set(0,1);o.visible=false;scene.add(o);lvTags.push(o)}
+// hide labels that would overlap a bigger room's label
+const labSorted=[...labs].sort((a,b)=>b.userData.a-a.userData.a);
+function declutter(){const kept=[];for(const o of labSorted){const el=o.element;if(!o.visible||el.style.display==='none')continue;
+  const r=el.getBoundingClientRect(),p=3;const hit=kept.some(k=>r.left<k.right+p&&r.right>k.left-p&&r.top<k.bottom+p&&r.bottom>k.top-p);
+  el.classList.toggle('hid',hit);if(!hit)kept.push(r)}}
 // ---------- UI: floors, cut, labels ----------
 const FL=[['SITE','Site'],['GF','Ground'],['FF','First'],['SF','Second'],['RF','Roof']];
 const fbox=document.getElementById('floors');
@@ -236,12 +275,12 @@ function go(p){
   syncLabels();for(const o of lvTags)o.visible=!!(p.ortho&&!p.top);
   if(p.walk){useCam(false);sun.castShadow=false;startWalk(p.walk);return}
   if(p.iso){useCam(true);const tg=new THREE.Vector3(...p.at);ortho.up.set(0,1,0);ortho.position.copy(tg).add(new THREE.Vector3(1,1,1).normalize().multiplyScalar(200));octl.target.copy(tg);ortho.zoom=1;ortho.userData.h=p.h;ortho.lookAt(tg);resize();octl.update();return}
-  if(p.ortho){useCam(true);ortho.position.set(...p.pos);ortho.up.set(...(p.up||[0,1,0]));octl.target.set(...p.at);ortho.zoom=1;ortho.userData.h=p.h;ortho.lookAt(...p.at);resize();octl.update();return}
+  if(p.ortho){useCam(true);const nx=p.plan&&stage.clientWidth<700,pp=nx?[0,p.pos[1],p.pos[2]]:p.pos,pa=nx?[0,p.at[1],p.at[2]]:p.at;ortho.position.set(...pp);ortho.up.set(...(p.up||[0,1,0]));octl.target.set(...pa);ortho.zoom=1;ortho.userData.h=p.h;ortho.lookAt(...pa);resize();octl.update();return}
   useCam(false);Object.assign(tween,{t:0,p0:persp.position.clone(),a0:ctl.target.clone(),p1:new THREE.Vector3(...p.pos),a1:new THREE.Vector3(...p.at)});
 }
 const lv=k=>LV[k];
 const above=k=>({GF:['FF','SF','RF'],FF:['SF','RF'],SF:['RF'],RF:[]})[k];
-const planP=k=>({ortho:true,pos:[-9,120,0.001],at:[-9,0,0],up:[0,0,-1],h:46,top:lv(k)+4.5,hide:above(k),labels:true,labFloor:k});
+const planP=k=>({ortho:true,plan:true,pos:[-9,120,0.001],at:[-9,0,0],up:[0,0,-1],h:46,top:lv(k)+4.5,hide:above(k),labels:true,labFloor:k});
 const isoP=k=>({iso:true,at:[W(BW/2,BD/2,0).x,lv(k)+2,W(BW/2,BD/2,0).z],h:k==='RF'?56:47,top:k==='RF'?1e4:lv(k)+6,hide:above(k),labels:true,labFloor:k});
 const P={
  street:{pos:[3,7,92],at:[0,19,0]},
@@ -253,9 +292,9 @@ const P={
  isoGF:isoP('GF'),isoFF:isoP('FF'),isoSF:isoP('SF'),isoRF:isoP('RF'),
  section:{ortho:true,pos:[200,21,4],at:[0,21,4],h:50,side:W(21.78,0,0).x,hide:['SITE']},
 };
-const PL=[['street','Street view'],['front','Front elevation'],['aerial','Aerial'],['rear','Rear'],['walk','Walk inside'],['GF','Ground plan'],['FF','First plan'],['SF','Second plan'],['RF','Roof plan'],['section','Stair section'],['isoGF','Iso ground'],['isoFF','Iso first'],['isoSF','Iso second'],['isoRF','Iso roof']];
+const PG=[['View',[['street','Street'],['front','Front'],['aerial','Aerial'],['rear','Rear'],['walk','Walk inside']]],['Plan',[['GF','Ground'],['FF','First'],['SF','Second'],['RF','Roof'],['section','Stair section']]],['Iso',[['isoGF','Ground'],['isoFF','First'],['isoSF','Second'],['isoRF','Roof']]]];
 const pre=document.getElementById('presets');
-pre.innerHTML=PL.map(([k,n])=>`<button class="pb" type="button" data-p="${k}">${n}</button>`).join('');
+pre.innerHTML=PG.map(([g,l])=>`<div class="seg glass" role="group" aria-label="${g}"><i>${g}</i>${l.map(([k,n])=>`<button class="pb" type="button" data-p="${k}">${n}</button>`).join('')}</div>`).join('');
 const markPreset=k=>pre.querySelectorAll('.pb').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
 pre.addEventListener('click',e=>{const b=e.target.closest('.pb');if(!b)return;go(P[b.dataset.p]);markPreset(b.dataset.p);selItem(null)});
 
@@ -365,9 +404,9 @@ function obstacles(fl){const z0=S.levels[fl],o=[];
 const blocked=(x,y)=>wk.obs.some(b=>x>b[0]-RAD&&x<b[1]+RAD&&y>b[2]-RAD&&y<b[3]+RAD);
 function placeWalk(fl){const s=SPAWN[fl];Object.assign(wk,{x:s.x,y:s.y,yaw:s.yaw,pitch:-.06,fl,z:S.levels[fl]+EYE,obs:obstacles(fl)});
   wfl.forEach(b=>b.classList.toggle('on',b.dataset.f===fl));aimWalk();kick()}
-function startWalk(fl){walking=true;walkAmb.visible=walkFill.visible=true;tiles.forEach(t=>t.visible=true);persp.far=300;persp.fov=+wfov.value;persp.updateProjectionMatrix();ctl.enabled=false;hud.hidden=false;
+function startWalk(fl){walking=true;walkAmb.visible=walkFill.visible=true;tiles.forEach(t=>t.visible=true);persp.far=300;persp.fov=+wfov.value;persp.updateProjectionMatrix();ctl.enabled=false;hud.hidden=false;stage.classList.add('walking');
   if(!doorGoal)dbtn.click();placeWalk(fl);reshadow()}
-function stopWalk(){walking=false;walkAmb.visible=walkFill.visible=false;tiles.forEach(t=>t.visible=false);persp.far=800;keys={};persp.fov=38;persp.updateProjectionMatrix();ctl.enabled=cam===persp;hud.hidden=true;reshadow()}
+function stopWalk(){walking=false;walkAmb.visible=walkFill.visible=false;tiles.forEach(t=>t.visible=false);persp.far=800;keys={};persp.fov=38;persp.updateProjectionMatrix();ctl.enabled=cam===persp;hud.hidden=true;stage.classList.remove('walking');reshadow()}
 function aimWalk(){const c=Math.cos(wk.yaw),s=Math.sin(wk.yaw),cp=Math.cos(wk.pitch);
   persp.position.copy(W(wk.x,wk.y,wk.z));const tg=W(wk.x+c*cp,wk.y+s*cp,wk.z+Math.sin(wk.pitch));persp.lookAt(tg);ctl.target.copy(tg)}
 function walkBy(f,s){const c=Math.cos(wk.yaw),sn=Math.sin(wk.yaw),dx=f*c+s*sn,dy=f*sn-s*c,free=blocked(wk.x,wk.y);
@@ -392,13 +431,19 @@ const wfov=document.getElementById('wfov'),wfovv=document.getElementById('wfovv'
 wfov.addEventListener('input',()=>{wfovv.textContent=wfov.value+'\u00b0';if(walking){persp.fov=+wfov.value;persp.updateProjectionMatrix();kick()}});
 const wfs=document.getElementById('wfs');
 wfs.addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.requestFullscreen?.()});
-document.addEventListener('fullscreenchange',()=>{wfs.textContent=document.fullscreenElement?'Exit full screen':'Full screen';resize()});
+const fsbtn=document.getElementById('fsbtn'),hidebtn=document.getElementById('hidebtn');
+const toggleFS=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(stage.requestFullscreen)stage.requestFullscreen();else stage.webkitRequestFullscreen?.()};
+fsbtn.addEventListener('click',toggleFS);if(!(stage.requestFullscreen||stage.webkitRequestFullscreen))fsbtn.hidden=true;
+const setClean=v=>{stage.classList.toggle('clean',v);hidebtn.setAttribute('aria-pressed',v);hidebtn.setAttribute('aria-label',v?'Show controls':'Hide controls');hidebtn.title=(v?'Show':'Hide')+' controls (H)'};
+hidebtn.addEventListener('click',()=>setClean(!stage.classList.contains('clean')));
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='KeyH')setClean(!stage.classList.contains('clean'));else if(e.code==='KeyF'&&!walking)toggleFS()});
+document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;wfs.textContent=f?'Exit full screen':'Full screen';fsbtn.setAttribute('aria-label',f?'Exit full screen':'Full screen');resize()});
 hud.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=true},off=()=>{keys[k]=false};
   b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))});
 
 // ---------- loop ----------
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);composer.setPixelRatio(R.getPixelRatio());composer.setSize(w,h);L2.setSize(w,h);persp.aspect=w/h;persp.updateProjectionMatrix();
-  const hh=(ortho.userData.h||50)/2;ortho.left=-hh*w/h;ortho.right=hh*w/h;ortho.top=hh;ortho.bottom=-hh;ortho.updateProjectionMatrix();kick()}
+  const oh=ortho.userData.h||50,hh=Math.max(oh/2,oh*.42*h/w);ortho.left=-hh*w/h;ortho.right=hh*w/h;ortho.top=hh;ortho.bottom=-hh;ortho.updateProjectionMatrix();kick()}
 new ResizeObserver(resize).observe(stage);
 const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -425,7 +470,7 @@ function frame(){
   if(doorT!==doorGoal){doorT=doorGoal?Math.min(1,doorT+.035):Math.max(0,doorT-.035);poseDoors();reshadow()}
   if(walking){if(look||Object.values(keys).some(Boolean))kick();walkStep(dt)}else if((cam===persp?ctl:octl).update())kick();
   if(dirty<=0)return;dirty--;if(frameMs.length<60)frameMs.push(nowT);
-  if(walking&&Q.ao)composer.render();else R.render(scene,cam);L2.render(scene,cam)}
+  if(walking&&Q.ao)composer.render();else R.render(scene,cam);L2.render(scene,cam);if(labOn)declutter()}
 persp.position.set(...P.street.pos);ctl.target.set(...P.street.at);
 resize();go(P.street);markPreset('street');tween.t=1;persp.position.set(...P.street.pos);ctl.target.set(...P.street.at);
 if(innerWidth<900)document.querySelector('.tools').open=false;
