@@ -43,10 +43,10 @@ def greedy(a):
 
 # ---------- openings: type per door, plus windows ----------
 UTIL_X1 = 10.5                  # FF utility / wash area runs from the left wall to here
-GLASS_DOORS = {("FF", (12.5, 4.5, 19.0, 5.25)), ("SF", (19.0, 7.5, 24.0, 8.25)),
-               ("SF", (2.5, 7.5, 13.0, 8.25))}
+GLASS_DOORS = {("FF", (12.5, 4.5, 19.0, 5.25)), ("SF", (22.0, 7.5, 24.75, 8.25)),
+               ("SF", (2.5, 7.5, 9.5, 8.25))}
 # main sliding doors onto the balcony / terrace: wooden frame, no grill
-NO_GRILL = {("FF", (12.5, 4.5, 19.0, 5.25)), ("SF", (19.0, 7.5, 24.0, 8.25)), ("SF", (2.5, 7.5, 13.0, 8.25))}
+NO_GRILL = {("FF", (12.5, 4.5, 19.0, 5.25)), ("SF", (22.0, 7.5, 24.75, 8.25)), ("SF", (2.5, 7.5, 9.5, 8.25))}
 # hinged and sliding door leaves (animated in the viewer). Every other door opening has no leaf:
 # glass sliders are drawn in place; open arches (stair, corridor, landing) stay open.
 #   (floor, opening, hinge end "lo"/"hi" along the wall, swing side "+x"/"-x"/"+y"/"-y", material, leaves)
@@ -56,13 +56,11 @@ LEAVES = [
  ("GF", (2.0, 25.375, 4.5, 25.75), "lo", "+y", "door", 1),      # staff bedroom
  ("GF", (12.75, 29.0, 13.125, 31.5), "hi", "+x", "door", 1),    # staff toilet (opens in)
  ("FF", (3.0, 4.5, 6.0, 5.25), "lo", "-y", "timber", 1),        # kitchen -> utility: solid door, opens out
- ("FF", (19.875, 6.5, 20.075, 9.0), "lo", "+x", "timber", 2),   # pooja: pair of leaves in the wooden enclosure
+ ("FF", (19.875, 6.5, 20.075, 9.0), "lo", "+x", "etched", 2, 6.25),   # pooja: pair of etched-glass leaves, 6'-3" tall
  ("FF", (3.0, 23.375, 6.0, 23.75), "hi", "+y", "door", 1),      # FF bedroom (hinge right, clear of the dresser stool)
  ("FF", (12.75, 28.0, 13.125, 30.5), "lo", "+x", "door", 1),    # guest corridor -> toilet (opens in)
  ("FF", (12.75, 31.125, 13.125, 33.625), "hi", "-x", "door", 1),    # bedroom -> toilet: opens OUT, so nothing inside can block it
- ("SF", (18.125, 11.5, 18.5, 14.5), "hi", "-x", "door", 1),     # lounge -> bedroom
  ("SF", (10.125, 18.625, 12.625, 19.0), "hi", "-y", "door", 1), # bedroom -> lobby
- ("SF", (12.75, 19.4, 13.125, 21.9), "lo", "+x", "door", 1),    # lobby -> passage (opens out, clear of the lift)
  ("SF", (9.5, 22.5, 9.875, 25.0), "lo", "-x", "door", 1),       # lobby -> theatre
  ("SF", (12.75, 29.0, 13.125, 31.5), "hi", "+x", "door", 1),    # lobby -> toilet (opens in)
  ("RF", (19.0, 22.125, 24.0, 22.5), "lo", "-y", "timber", 2),   # head room -> roof terrace, pair opening out
@@ -73,6 +71,8 @@ WOOD_DOORS = set()
 # windows: rect in plan through the wall, sill, head
 # Stair glazing: a tall window in the REAR wall behind the mid-landing. (It used to sit in the right wall,
 # where the upper flight climbs straight across it.) The landing meets the glass at mid-height.
+VOID = tuple(m["floors"]["FF"]["above"][0])      # double-height opening in the SF slab
+VOID_WIN = (13.5, 7.5, 21.25, 8.25)       # onto the SF balcony: wooden frame, no grill
 TOILET_VENT = (14.5, 35.75, 16.5, 36.5)   # small window above every shower: frosted louvres, no grill
 STAIR_WIN = [((19.5, 35.75, 24.5, 36.5), 0.5, 9.75), ((19.5, 35.75, 24.5, 36.5), 0.5, 9.25)]
 WIN = {
@@ -82,7 +82,8 @@ WIN = {
         ((0, 7, 0.75, 11.5), 3.5, 7), ((6.5, 4.5, 10.5, 5.25), 3, 7.5), ((14.5, 35.75, 16.5, 36.5), 5.5, 7),
         STAIR_WIN[1]],
  "SF": [((0, 11, 0.75, 16), 3, 7), ((25.25, 11, 26, 17), 3, 7),          # theatre (back-left) has no windows
-        ((14.5, 35.75, 16.5, 36.5), 5.5, 7), STAIR_WIN[1]],
+        ((14.5, 35.75, 16.5, 36.5), 5.5, 7), STAIR_WIN[1],
+        (VOID_WIN, 1.0, 8.5)],                                            # tall window lighting the void
  "RF": [((25.25, 27, 26, 33), 4, 7)],
 }
 
@@ -159,14 +160,14 @@ for fl in ["GF", "FF", "SF", "RF"]:
         B(x0, x1, y0, y1, z0, z0 + sill, "wall", fl)
         B(x0, x1, y0, y1, z0 + head, z1, "wall", fl)
         vent = tuple(r) == TOILET_VENT
-        glazed(x0, y0, x1, y1, z0 + sill, z0 + head, fl, grill=not vent, pane="frosted" if vent else "glass", louvres=vent)
+        glazed(x0, y0, x1, y1, z0 + sill, z0 + head, fl, grill=not vent and tuple(r) != VOID_WIN, pane="frosted" if vent else "glass", louvres=vent)
 
 # ---------- slabs ----------
 HOLES = [(18.5, 25.75, 25.25, 35.75), (13.125, 22.5, 18.125, 27.5)]
 full = mask([(0, 0, BW, BD)])
 SKYLIGHT = (13.75, 33.0, 17.5, 35.25)   # over the second-floor shower, in the roof slab (open roof above)
 for fl, lv in (("FF", LV["FF"]), ("SF", LV["SF"]), ("RF", LV["RF"])):
-    for (x0, x1, y0, y1) in greedy(full & ~mask(HOLES + ([SKYLIGHT] if fl == "RF" else []))):
+    for (x0, x1, y0, y1) in greedy(full & ~mask(HOLES + ([SKYLIGHT] if fl == "RF" else []) + ([VOID] if fl == "SF" else []))):
         B(x0, x1, y0, y1, lv - SLAB, lv, "slab", fl)
 B(0, BW, 18.0, BD, 0, LV["GF"], "plinth", "GF")
 # skylight: 9" curb on the roof, a 4" ventilation gap with louvres all round, frosted glass lid that overhangs 2"
@@ -183,13 +184,36 @@ for (px, py) in ((sx0 - CB, sy0 - CB), (sx1 + CB - 0.12, sy0 - CB), (sx0 - CB, s
 B(0, BW, 0, 18.0, 0, 0.5, "paving", "GF")
 for (x0, x1, y0, y1) in greedy(mask(m["floors"]["RF"]["enclosed"])):
     B(x0, x1, y0, y1, LV["MT"], LV["MT"] + SLAB, "slab", "RF")
-# timber soffits under the balcony and terrace (as in the render)
+# timber soffits under both front balconies (as in the render)
 B(0.75, 25.25, 0.25, 4.5, LV["SF"] - SLAB - 0.08, LV["SF"] - SLAB, "timber", "FF")
 B(0.75, 25.25, 0.25, 7.5, LV["RF"] - SLAB - 0.08, LV["RF"] - SLAB, "timber", "SF")
 
+# double-height void: a 3'-6" glass guard on the gallery sides (same as the balcony railings), with a timber
+# handrail on top and slim steel posts, so you can lean on it and look down into the living. It runs along the
+# gallery and across the front of the lift passage; only the bedroom side is a wall.
+vx0, vy0, vx1, vy1 = VOID
+zs, GH = LV["SF"], 3.5
+for (a0, a1, b0, b1) in ((vx1 - 0.06, vx1, vy0, vy1), (vx0, vx1, vy1, vy1 + 0.06)):
+    along_y = (b1 - b0) > (a1 - a0)
+    B(a0, a1, b0, b1, zs, zs + GH, "rail", "SF")
+    if along_y: B(a0 - 0.08, a1 + 0.08, b0, b1, zs + GH, zs + GH + 0.12, "wood", "SF")
+    else:       B(a0, a1, b0 - 0.08, b1 + 0.08, zs + GH, zs + GH + 0.12, "wood", "SF")
+    L0, L1 = (b0, b1) if along_y else (a0, a1)
+    n = max(1, round((L1 - L0) / 4.0))
+    for k in range(n + 1):
+        t0 = min(max(L0 + (L1 - L0) * k / n - 0.05, L0), L1 - 0.1)
+        if along_y: B(a0 - 0.03, a1 + 0.03, t0, t0 + 0.1, zs, zs + GH, "frame", "SF")
+        else:       B(t0, t0 + 0.1, b0 - 0.03, b1 + 0.03, zs, zs + GH, "frame", "SF")
+
 # ---------- stair (18 risers per floor, 10" treads) ----------
-# Solid stair flights; a full-height toughened glass partition between the two flights instead of a spine wall.
+# Solid stair flights with no spine wall. Each flight has its own balustrade on the inner edge: a glass panel
+# following the pitch with a timber handrail 3' above the nosings, like the rail round the void. Sloped pieces
+# go in SLOPES (prisms whose bottom edge runs from (y0, z0) to (y1, z1)); the viewer builds them.
+SLOPES = []
+def SL(x0, x1, y0, y1, z0, z1, h, mat, fl):
+    SLOPES.append([round(v, 4) for v in (x0, x1, y0, y1, z0, z1, h)] + [mat, fl])
 T, TREAD = 10 / 12, 0.6
+RH = 3.0                               # handrail height above the nosing line
 for fl, nxt in (("GF", "FF"), ("FF", "SF"), ("SF", "RF")):
     z0 = LV[fl]; r = (LV[nxt] - z0) / 18
     for i in range(1, 9):
@@ -199,18 +223,22 @@ for fl, nxt in (("GF", "FF"), ("FF", "SF"), ("SF", "RF")):
     for j in range(1, 9):
         y = 25.75 + 8 * T - j * T
         B(21.95, 25.25, y, y + T, z0 + (9 + j) * r - TREAD, z0 + (9 + j) * r, "stair", fl)
-    gy0, gy1, gz1 = 25.75, 25.75 + 8 * T, LV[nxt] - SLAB
-    B(21.84, 21.91, gy0, gy1, z0, gz1, "glass", fl)                          # 12 mm glass partition
-    for (za, zb) in ((z0, z0 + 0.12), (gz1 - 0.12, gz1)):
-        B(21.8, 21.95, gy0, gy1, za, zb, "steel", fl)                        # floor and ceiling channels
-    B(21.8, 21.95, gy1 - 0.1, gy1, z0, gz1, "steel", fl)                     # end post at the landing
+    gy0, gy1 = 25.75, 25.75 + 8 * T
+    # nosing lines: flight 1 climbs +y from z0+r at the first nosing; flight 2 climbs -y back to the next floor
+    n1a, n1b = z0 + r, z0 + 9 * r                    # flight 1 at y = gy0, gy1
+    n2a, n2b = z0 + 18 * r, z0 + 10 * r              # flight 2 at y = gy0, gy1
+    for (gx, hx, za, zb) in ((21.67, 21.6, n1a, n1b), (22.02, 21.95, n2a, n2b)):
+        SL(gx, gx + 0.06, gy0, gy1, za - 0.45, zb - 0.45, RH + 0.45 - 0.05, "rail", fl)   # glass, down over the tread ends
+        SL(hx, hx + 0.2, gy0, gy1, za + RH - 0.05, zb + RH - 0.05, 0.15, "wood", fl)      # timber handrail
+        for (py, pz) in ((gy0, za), (gy1 - 0.1, zb)):
+            B(gx - 0.02, gx + 0.08, py, py + 0.1, pz - 0.45, pz + RH - 0.05, "frame", fl)   # slim end posts
 # Roof: nothing climbs further, so the stair well beside the arriving flight is open. Glass guard (3'-6"),
-# same as the balcony railings: across the landing edge, and down the line of the partition below.
+# with a timber handrail like the void rail: across the landing edge, and along the edge of the arriving flight.
 zr, GH = LV["RF"], 3.5
 B(18.5, 21.95, 25.75, 25.85, zr, zr + GH, "rail", "RF")
-B(18.5, 21.95, 25.71, 25.89, zr + GH, zr + GH + 0.1, "frame", "RF")
+B(18.5, 21.95, 25.67, 25.93, zr + GH, zr + GH + 0.12, "wood", "RF")
 B(21.84, 21.91, 25.85, 25.75 + 8 * T, zr - SLAB, zr + GH, "rail", "RF")
-B(21.8, 21.95, 25.75, 25.75 + 8 * T, zr + GH, zr + GH + 0.1, "frame", "RF")
+B(21.775, 21.975, 25.67, 25.75 + 8 * T, zr + GH, zr + GH + 0.12, "wood", "RF")
 B(21.8, 21.95, 25.75 + 8 * T - 0.1, 25.75 + 8 * T, zr - SLAB, zr + GH, "steel", "RF")   # end post
 
 # ---------- columns, railings, parapet ----------
@@ -306,7 +334,8 @@ for fl in ["GF", "FF", "SF", "RF"]:
 
 def leaves():
     out = []
-    for fl, (x0, y0, x1, y1), end, swing, mat, n in LEAVES:
+    for fl, (x0, y0, x1, y1), end, swing, mat, n, *hh in LEAVES:
+        h = hh[0] if hh else DOOR_H
         along_x = (x1 - x0) > (y1 - y0)
         sgn = 1 if swing[0] == "+" else -1
         if along_x:
@@ -324,15 +353,18 @@ def leaves():
         use = ends if n == 2 else [ends[0] if end == "lo" else ends[1]]
         for a, d in use:
             out.append(dict(fl=fl, kind="hinge", hinge=hinge(a), close=list(d), open=opn,
-                            w=round(span / n - 0.03, 3), h=DOOR_H, t=LEAF_T, z=LV[fl], mat=mat))
+                            w=round(span / n - 0.03, 3), h=h, t=0.12 if mat == "etched" else LEAF_T, z=LV[fl], mat=mat))
+    # lift: centre-opening telescopic doors (two nested panels each side) on tracks just inside the shaft, behind
+    # the wall face, so when open they stack beside the opening within the shaft instead of poking through the wall
     x0, y0, x1, y1 = LIFT_DOOR
-    cy, half = (y0 + y1) / 2, (x1 - x0) / 2
+    q = (x1 - x0) / 4                                            # 9" panels
     for fl in ("GF", "FF", "SF"):
-        for a, d in ((x0, -1), (x0 + half, 1)):
-            out.append(dict(fl=fl, kind="slide", start=[a, cy], dir=[1, 0], w=half, h=DOOR_H, t=0.08, z=LV[fl],
-                            travel=d * (half - 0.15), mat="steel"))
+        for (a, d, k, ty) in ((x0 + q, -1, 2, 0.6), (x0, -1, 1, 0.7), (x0 + 2 * q, 1, 2, 0.6), (x0 + 3 * q, 1, 1, 0.7)):
+            out.append(dict(fl=fl, kind="slide", start=[a, y1 + ty - 0.5], dir=[1, 0], w=q + 0.02, h=DOOR_H, t=0.06,
+                            z=LV[fl], travel=d * k * q * 0.96, mat="steel"))
     return out
 
-scene = dict(building=[BW, BD], setback=SB, plot=m["plot"], levels=LV, boxes=boxes, labels=labels, doors=leaves())
+scene = dict(building=[BW, BD], setback=SB, plot=m["plot"], levels=LV, boxes=boxes, labels=labels, doors=leaves(),
+             slopes=SLOPES)
 json.dump(scene, open("scene.json", "w"), separators=(",", ":"))
 print(len(boxes), "boxes")

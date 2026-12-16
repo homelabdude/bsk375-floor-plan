@@ -21,7 +21,7 @@ button,input{font:inherit}
 <style>
 .app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh;height:100dvh}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto}}
-.stage{position:relative;overflow:hidden;background:linear-gradient(#bfd3df,#eef1ee)}
+.stage{position:relative;overflow:hidden;container-type:size;background:linear-gradient(#bfd3df,#eef1ee)}
 @media(max-width:900px){.stage{height:72vh;height:72svh;min-height:420px}}
 .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 60%,rgba(20,35,45,.14))}
 #c{display:block;width:100%;height:100%;touch-action:none}
@@ -40,7 +40,7 @@ button,input{font:inherit}
 .ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;padding:0}
 .ib svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ib:hover{background:rgba(255,255,255,.92)}.ib .slash{display:none}.stage.clean .ib .slash{display:inline}
-.walkhud input[type=range]{accent-color:#e4572e}#wfs{display:none}
+.walkhud input[type=range]{accent-color:#e4572e}
 .stage.clean .ib.hide{background:#13232b;color:#fff;border-color:#13232b}
 .pb{border:0;background:rgba(255,255,255,.85);color:#13232b;padding:7px 12px;border-radius:9px;min-height:34px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08);font-size:13px}
 .pb:hover{background:#fff}.pb.on{background:#13232b;color:#fff}
@@ -50,7 +50,7 @@ button,input{font:inherit}
 .walkhud .wpad{display:grid;grid-template-columns:repeat(3,46px);gap:5px;justify-content:center}.walkhud .wpad .pb{padding:0;min-height:42px;touch-action:none;user-select:none}
 .walkhud .wtip{color:#4a5a62;line-height:1.4;font-size:12px}
 @media(pointer:coarse){.walkhud .wtip{display:none}}
-@media(max-width:900px){.walkhud{left:12px;right:12px;max-width:none;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:flex-end}.walkhud .wrow:first-child{flex:1 1 100%}.walkhud .wrow:nth-child(3){flex:1 1 140px}.walkhud input[type=range]{width:90px}}
+@media(max-width:900px){.walkhud{left:12px;right:12px;max-width:none;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:flex-end}.walkhud .whead,.walkhud .wrow:nth-child(2){flex:1 1 100%}.walkhud .wrow:nth-child(4){flex:1 1 140px}.walkhud input[type=range]{width:90px}}
 .tools{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:14px;max-width:calc(100% - 24px);max-height:calc(100% - 120px);overflow:auto;font-size:13px;z-index:2}
 .tools summary{cursor:pointer;font-weight:600;min-height:24px;list-style:none;display:flex;align-items:center;gap:8px}
 .tools summary::-webkit-details-marker{display:none}
@@ -62,8 +62,14 @@ button,input{font:inherit}
 .tools input[type=range]{width:150px;accent-color:#e4572e}
 .tools input[type=checkbox]{width:17px;height:17px;accent-color:#13232b}
 .tools select{font:inherit;border:1px solid rgba(19,35,43,.18);border-radius:8px;padding:4px 8px;background:rgba(255,255,255,.8);color:#13232b}
-.tools .pb{background:rgba(255,255,255,.9)}
-@media(max-width:900px){.stage.walking .tools{display:none}.tools{bottom:12px}.tools input[type=range]{width:110px}}
+.tools .pb{background:rgba(255,255,255,.9)}.tools .pb.on{background:#13232b;color:#fff}
+.stage.walking .top,.stage.walking .tools,.stage.walking .readout{display:none!important}
+.walkbtn{display:flex;align-items:center;gap:7px;font-weight:600;padding:7px 14px;border-radius:12px;min-height:40px}
+.walkbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.walkbtn.on{background:#13232b;color:#fff}
+.walkhud .whead{display:flex;align-items:center;justify-content:space-between;gap:12px}.walkhud .whead b{font-size:14px}
+.walkhud .exit{background:#13232b;color:#fff;font-weight:600}.walkhud .exit:hover{background:#26343c}
+@media(max-width:900px){.tools{bottom:12px}.tools input[type=range]{width:110px}}
 .readout{position:absolute;right:12px;bottom:12px;background:rgba(19,35,43,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;max-width:290px;display:none;box-shadow:0 8px 28px rgba(16,30,40,.25);z-index:2}
 .readout b{font:700 22px/1.1 Archivo,sans-serif;display:block}
 @media(max-width:900px){.readout{bottom:64px;max-width:calc(100% - 24px)}}
@@ -82,10 +88,10 @@ button,input{font:inherit}
 <div class="load" id="load">Loading the 3D model…</div>
 <div class="top ui" id="presets"></div>
 <div class="corner"><button class="ib glass hide" id="hidebtn" type="button" aria-pressed="false" aria-label="Hide controls" title="Hide controls (H)"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button><button class="ib glass" id="fsbtn" type="button" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
-<div class="walkhud glass ui" id="walkhud" hidden><div class="wrow"><b>Walk</b><button class="pb" type="button" data-f="GF">Ground</button><button class="pb" type="button" data-f="FF">First</button><button class="pb" type="button" data-f="SF">Second</button><button class="pb" type="button" data-f="RF">Roof</button></div>
+<div class="walkhud glass ui" id="walkhud" hidden><div class="whead"><b>Walking inside</b><button class="pb exit" type="button" id="wexit">&#10005; Exit walk</button></div><div class="wrow"><button class="pb" type="button" data-f="GF">Ground</button><button class="pb" type="button" data-f="FF">First</button><button class="pb" type="button" data-f="SF">Second</button><button class="pb" type="button" data-f="RF">Roof</button></div>
 <div class="wpad"><span></span><button class="pb" type="button" data-k="KeyW" aria-label="Forward">&#9650;</button><span></span><button class="pb" type="button" data-k="ArrowLeft" aria-label="Turn left">&#9664;</button><button class="pb" type="button" data-k="KeyS" aria-label="Back">&#9660;</button><button class="pb" type="button" data-k="ArrowRight" aria-label="Turn right">&#9654;</button></div>
-<div class="wrow"><label>View angle <input type="range" id="wfov" min="45" max="100" step="1" value="72"></label><span id="wfovv">72&deg;</span><button class="pb" type="button" id="wfs">Full screen</button></div>
-<div class="wtip">W A S D or arrow keys to move, drag to look, scroll to step, hold Shift to hurry. Esc leaves.</div></div>
+<div class="wrow"><label>View angle <input type="range" id="wfov" min="45" max="100" step="1" value="72"></label><span id="wfovv">72&deg;</span></div>
+<div class="wtip">W A S D or arrow keys to move, drag to look, scroll to step, hold Shift to hurry. H hides this panel, F is full screen, Esc exits.</div></div>
 <details class="tools glass ui" open><summary>Controls</summary>
 <div class="row" id="floors"></div>
 <div class="row"><label>Slice from front <input type="range" id="cut" min="0" max="36" step="0.25" value="0"></label><span id="cutv">off</span></div>
@@ -203,7 +209,19 @@ const dash=(pts,col)=>{const g=new THREE.BufferGeometry().setFromPoints(pts);con
 dash([W(0,0,.06),W(BW,0,.06),W(BW,BD,.06),W(0,BD,.06),W(0,0,.06)],0xe4572e);
 
 // ---------- door leaves: hinged doors swing about their hinge, lift doors slide; toggled by the Open doors button ----------
-const doorM={door:M(0xb08a62,{roughness:.6,side:THREE.DoubleSide}),timber:M(0xa5683a,{roughness:.7,side:THREE.DoubleSide}),steel:M(0xb8bcc0,{metalness:.6,roughness:.35,side:THREE.DoubleSide})}; // double-sided so a sliced leaf still reads in plan
+const etchedTex=(()=>{const W_=160,H_=800,c=document.createElement('canvas');c.width=W_;c.height=H_;const g=c.getContext('2d');
+  g.fillStyle='rgba(236,240,238,.5)';g.fillRect(0,0,W_,H_);                                 // frosted glass
+  const fr=16;g.save();g.beginPath();g.rect(fr,fr,W_-2*fr,H_-2*fr);g.clip();
+  g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=2.2;                                   // etched lotus/jali: overlapping circles
+  const r=22;for(let y=fr;y<H_;y+=r)for(let x=fr+((Math.round((y-fr)/r))%2?r:0);x<W_;x+=2*r){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.stroke()}
+  g.fillStyle='rgba(236,240,238,.5)';g.fillRect(fr+10,H_*.38,W_-2*fr-20,H_*.24);         // clear band at eye level with one lotus
+  g.strokeStyle='rgba(255,255,255,.98)';g.lineWidth=3;const cx=W_/2,cy=H_*.5;
+  for(let k=-2;k<=2;k++){g.beginPath();g.ellipse(cx+k*14,cy-6+Math.abs(k)*6,9,30-Math.abs(k)*6,k*.38,0,Math.PI*2);g.stroke()}
+  g.beginPath();g.moveTo(cx-48,cy+30);g.quadraticCurveTo(cx,cy+52,cx+48,cy+30);g.stroke();g.restore();
+  g.fillStyle='#a5683a';g.fillRect(0,0,W_,fr);g.fillRect(0,H_-fr,W_,fr);g.fillRect(0,0,fr,H_);g.fillRect(W_-fr,0,fr,H_);   // teak frame
+  g.fillRect(0,H_*.38-6,W_,6);g.fillRect(0,H_*.62,W_,6);                                     // rails either side of the lotus band
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})();
+const doorM={etched:M(0xffffff,{map:etchedTex,transparent:true,roughness:.35,side:THREE.DoubleSide,depthWrite:false}),door:M(0xb08a62,{roughness:.6,side:THREE.DoubleSide}),timber:M(0xa5683a,{roughness:.7,side:THREE.DoubleSide}),steel:M(0xb8bcc0,{metalness:.6,roughness:.35,side:THREE.DoubleSide})}; // double-sided so a sliced leaf still reads in plan
 const doors=[];
 for(const d of (S.doors||[])){
   const g=new THREE.Group(),leaf=new THREE.Mesh(unit,doorM[d.mat]||MAT.timber);
@@ -223,6 +241,16 @@ for(const d of (S.doors||[])){
 let doorT=0,doorGoal=0;
 function poseDoors(){const e=doorT<.5?2*doorT*doorT:1-(-2*doorT+2)**2/2;
   for(const d of doors){if(d.kind==='hinge')d.g.rotation.y=d.a0+d.da*e;else d.g.position.copy(d.p0).addScaledVector(d.v,e)}}
+
+// sloped prisms (stair balustrades): bottom edge runs from (y0,z0) to (y1,z1), height h, thickness x0..x1
+for(const s of (S.slopes||[])){const [x0,x1,y0,y1,z0,z1,h,mat,fl]=s;
+  const P=(xi,yi,t)=>W(xi?x1:x0,yi?y1:y0,(yi?z1:z0)+(t?h:0));const c=W((x0+x1)/2,(y0+y1)/2,(z0+z1)/2+h/2);
+  const F=[[[0,0,0],[0,1,0],[0,1,1],[0,0,1]],[[1,0,0],[1,0,1],[1,1,1],[1,1,0]],[[0,0,0],[0,0,1],[1,0,1],[1,0,0]],
+           [[0,1,0],[1,1,0],[1,1,1],[0,1,1]],[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],[[0,0,1],[0,1,1],[1,1,1],[1,0,1]]];
+  const pos=[];for(const f of F){let q=f.map(v=>P(...v));const n=new THREE.Vector3().subVectors(q[1],q[0]).cross(new THREE.Vector3().subVectors(q[2],q[0]));
+    if(n.dot(new THREE.Vector3().subVectors(q[0],c))<0)q=q.reverse();for(const k of [0,1,2,0,2,3])pos.push(q[k].x,q[k].y,q[k].z)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const me=new THREE.Mesh(g,MAT[mat]||MAT.wood);me.castShadow=mat!=='rail';me.receiveShadow=true;groups[fl].add(me)}
 
 // labels
 const labs=[];
@@ -292,9 +320,10 @@ const P={
  isoGF:isoP('GF'),isoFF:isoP('FF'),isoSF:isoP('SF'),isoRF:isoP('RF'),
  section:{ortho:true,pos:[200,21,4],at:[0,21,4],h:50,side:W(21.78,0,0).x,hide:['SITE']},
 };
-const PG=[['View',[['street','Street'],['front','Front'],['aerial','Aerial'],['rear','Rear'],['walk','Walk inside']]],['Plan',[['GF','Ground'],['FF','First'],['SF','Second'],['RF','Roof'],['section','Stair section']]],['Iso',[['isoGF','Ground'],['isoFF','First'],['isoSF','Second'],['isoRF','Roof']]]];
+const PG=[['Views',[['street','Street'],['front','Front'],['aerial','Aerial'],['rear','Rear']]],['Floor plans',[['GF','Ground'],['FF','First'],['SF','Second'],['RF','Roof'],['section','Stair section']]],['Isometric views',[['isoGF','Ground'],['isoFF','First'],['isoSF','Second'],['isoRF','Roof']]]];
 const pre=document.getElementById('presets');
-pre.innerHTML=PG.map(([g,l])=>`<div class="seg glass" role="group" aria-label="${g}"><i>${g}</i>${l.map(([k,n])=>`<button class="pb" type="button" data-p="${k}">${n}</button>`).join('')}</div>`).join('');
+pre.innerHTML=PG.map(([g,l])=>`<div class="seg glass" role="group" aria-label="${g}"><i>${g}</i>${l.map(([k,n])=>`<button class="pb" type="button" data-p="${k}">${n}</button>`).join('')}</div>`).join('')+
+  `<button class="pb glass walkbtn" type="button" data-p="walk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v3M8 11l3-3 3 2 2 3M11 8l-1 5"/></svg>Walk inside</button>`;
 const markPreset=k=>pre.querySelectorAll('.pb').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
 pre.addEventListener('click',e=>{const b=e.target.closest('.pb');if(!b)return;go(P[b.dataset.p]);markPreset(b.dataset.p);selItem(null)});
 
@@ -303,8 +332,8 @@ const H=(x0,x1,y0,y1,z0,z1)=>[x0,x1,y0,y1,z0,z1];
 const ITEMS=[
  {n:1,x:50,y:10,s:'match',t:'Roof pergola',d:'Full-width timber pergola on a dark steel frame over the front of the roof terrace, with planters along the railing. It sits 8\'-6" above the roof slab.',v:{pos:[24,58,62],at:[0,34,4]},hl:H(0,BW,0,16.5,32,41)},
  {n:2,x:67,y:17,s:'match',t:'Door at the back of the roof',d:'Your render shows a timber door behind the pergola. In the plan it\'s the stair head room, back right, where the stair comes up to the roof.',v:{pos:[16,47,40],at:[8,36,-3]},hl:H(18.125,BW,22.0,24,32,41.5)},
- {n:3,x:43,y:36,s:'match',t:'Second floor: glazed bedroom front',d:'Glazed across the front as in the render: the bedroom now sits here with a 10\'-6" sliding door onto the pergola terrace. The home theatre moved to the windowless back-left corner.',v:{pos:[-6,29,50],at:[-5,26,10]},hl:H(2.4,13.1,7.4,8.35,22,29.1)},
- {n:4,x:86,y:34,s:'differs',t:'Second floor: stone panel',d:'The render\'s stone panel lands where the plan puts the lounge\'s sliding door to the terrace. Choose one: keep the lounge door (current), or clad this bay in stone; the bedroom already has its own terrace door.',v:{pos:[13,29,50],at:[8.5,26,10]},hl:H(18.9,24.1,7.4,8.35,22,29.1)},
+ {n:3,x:43,y:36,s:'match',t:'Second floor: glazed front',d:'Glazed across most of the front as in the render: the bedroom\'s 7\' sliding door onto the balcony, then a tall window that lights the double-height living below. The home theatre moved to the windowless back-left corner.',v:{pos:[-6,29,50],at:[-5,26,10]},hl:[H(2.4,9.6,7.4,8.35,22,29.1),H(13.4,21.35,7.4,8.35,22.9,30.6)]},
+ {n:4,x:86,y:34,s:'differs',t:'Second floor: stone panel',d:'The render\'s stone panel lands where the plan puts the gallery\'s sliding door to the balcony. Choose one: keep the gallery door (current), or clad this bay in stone; the bedroom already has its own balcony door.',v:{pos:[13,29,50],at:[8.5,26,10]},hl:H(21.9,24.85,7.4,8.35,22,29.1)},
  {n:5,x:46,y:62,s:'adapted',t:'First floor: glazing, balcony and timber ceiling',d:'Sliding glass from the open-plan living room, glass railing with planters and a timber ceiling under the balcony, as in the render. The kitchen end (9\'-9" wide) is now a utility / wash area behind a timber louvre screen, which hides the washing machine and drying from the street. The balcony is 4\'-3" deep.',v:{pos:[2,19,56],at:[2.5,16,12]},hl:[H(10.875,19.1,0,5.3,12,21.5)]},
  {n:6,x:86,y:58,s:'match',t:'First floor: timber slats',d:'The vertical timber slats on the right fall on the pooja\'s front wall in the north-east corner, plus a tall timber fin running up the right edge.',v:{pos:[27,20,50],at:[9,17,12]},hl:[H(20.2,25.3,4.3,4.55,11.5,21.5),H(25.9,26.3,0,4.55,11.5,31.5)]},
  {n:7,x:33,y:86,s:'adapted',t:'Parking',d:'The render shows two cars side by side under the first floor. The plan does the same, but sized for two large SUVs (5.0 m × 1.95 m), which is why the parking takes the full 24\'-6" width.',v:{pos:[-14,12,58],at:[0,5,6]},hl:H(0.75,25.25,0,18,0,11.5)},
@@ -398,6 +427,8 @@ const composer=new EffectComposer(R);composer.addPass(new RenderPass(scene,persp
 const ssao=new SSAOPass(scene,persp,8,8);ssao.kernelRadius=1.2;ssao.minDistance=.00005;ssao.maxDistance=.008;composer.addPass(ssao);
 composer.addPass(new OutputPass());   // soft indoor fill so ceilings aren't murky
 let walking=false,keys={};const wk={x:0,y:0,z:0,yaw:0,pitch:0,fl:'FF',obs:[]};
+function exitWalk(){const k='iso'+wk.fl;go(P[k]);markPreset(k)}
+document.getElementById('wexit').addEventListener('click',exitWalk);
 const hud=document.getElementById('walkhud'),wfl=[...hud.querySelectorAll('[data-f]')];
 function obstacles(fl){const z0=S.levels[fl],o=[];
   for(const m of meshes){const b=m.userData.b;if(['glass','frosted','rug','car'].includes(b[6]))continue;if(b[5]<=z0+.4||b[4]>=z0+5.5)continue;o.push(b)}return o}
@@ -422,22 +453,20 @@ cv.addEventListener('pointermove',e=>{if(!walking||!look)return;wk.yaw-=(e.clien
 const endLook=()=>{look=null};cv.addEventListener('pointerup',endLook);cv.addEventListener('pointercancel',endLook);
 cv.addEventListener('wheel',e=>{if(!walking)return;e.preventDefault();e.stopImmediatePropagation();const st=-Math.sign(e.deltaY)*1.25;for(let i=0;i<5;i++)walkBy(st/5,0);aimWalk()},{passive:false,capture:true});
 addEventListener('keydown',e=>{if(!walking||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-  if(e.code==='Escape'){const k='iso'+wk.fl;go(P[k]);markPreset(k);return}
+  if(e.code==='Escape'){exitWalk();return}
   keys[e.code]=true;if(/^Arrow|^Space$/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{keys={}});
 wfl.forEach(b=>b.addEventListener('click',()=>placeWalk(b.dataset.f)));
 // view angle is the camera's vertical field of view; ~60-75 feels natural on a laptop, wider shows more of a room
 const wfov=document.getElementById('wfov'),wfovv=document.getElementById('wfovv');
 wfov.addEventListener('input',()=>{wfovv.textContent=wfov.value+'\u00b0';if(walking){persp.fov=+wfov.value;persp.updateProjectionMatrix();kick()}});
-const wfs=document.getElementById('wfs');
-wfs.addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen();else stage.requestFullscreen?.()});
 const fsbtn=document.getElementById('fsbtn'),hidebtn=document.getElementById('hidebtn');
 const toggleFS=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(stage.requestFullscreen)stage.requestFullscreen();else stage.webkitRequestFullscreen?.()};
 fsbtn.addEventListener('click',toggleFS);if(!(stage.requestFullscreen||stage.webkitRequestFullscreen))fsbtn.hidden=true;
 const setClean=v=>{stage.classList.toggle('clean',v);hidebtn.setAttribute('aria-pressed',v);hidebtn.setAttribute('aria-label',v?'Show controls':'Hide controls');hidebtn.title=(v?'Show':'Hide')+' controls (H)'};
 hidebtn.addEventListener('click',()=>setClean(!stage.classList.contains('clean')));
-addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='KeyH')setClean(!stage.classList.contains('clean'));else if(e.code==='KeyF'&&!walking)toggleFS()});
-document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;wfs.textContent=f?'Exit full screen':'Full screen';fsbtn.setAttribute('aria-label',f?'Exit full screen':'Full screen');resize()});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.code==='KeyH')setClean(!stage.classList.contains('clean'));else if(e.code==='KeyF')toggleFS()});
+document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;fsbtn.setAttribute('aria-label',f?'Exit full screen':'Full screen');resize()});
 hud.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=true},off=()=>{keys[k]=false};
   b.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,off))});
 

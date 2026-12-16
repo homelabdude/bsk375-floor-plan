@@ -11,15 +11,16 @@ OPEN THIS
 VIEWER TIPS
   Drag to orbit, scroll or pinch to zoom (zooms towards the cursor), right-drag to pan.
   Walk inside: first-person at eye height. W A S D or arrow keys to move, drag to look,
-              scroll to step, Shift to hurry. Ground / First / Second / Roof jump floors; Esc leaves.
+              scroll to step, Shift to hurry. Ground / First / Second / Roof jump floors;
+              Exit walk (or Esc) goes back to the isometric view of that floor.
               Walls and furniture stop you; doors open automatically.
   Measure: click Measure, then click two points. Points snap to wall faces and corners.
-  Plan views measure flat at floor level; iso and walk views measure true 3D points.
+  Plan views measure flat at floor level; isometric and walk views measure true 3D points.
   Quality (in Controls): Auto picks High or Fast after timing the first second.
   Fast drops to 1x pixels, lighter shadows and no ambient occlusion in the walk;
   use it on older or slower laptops.
   Readings are in ft-in and mm.
-  Iso buttons: dollhouse view of one floor (walls cut at 6 ft). Drag to spin it.
+  Isometric views: dollhouse view of one floor (walls cut at 6 ft). Drag to spin it.
   Open doors: swings every hinged door open (each in its real direction) and slides
               the lift doors; click again to close. Glass sliders are drawn shut.
   Right-hand panel: click a number on your render to fly to the same spot in 3D.

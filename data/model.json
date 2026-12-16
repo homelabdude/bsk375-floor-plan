@@ -290,7 +290,7 @@
      ],
      "kind": "zone",
      "sketch": "16'\u00d714'",
-     "note": "L-shaped sofa facing an 80\" TV; the lift and stair open straight into it",
+     "note": "L-shaped sofa facing an 80\" TV, under a double-height ceiling (19'-6\") lit from a tall window on the floor above; the lift and stair open straight into it",
      "dims": "14'-1\u00bd\" \u00d7 12'-9\""
     },
     {
@@ -355,7 +355,7 @@
      ],
      "kind": "room",
      "sketch": "5'\u00d74'-8\"",
-     "note": "North-east corner, mandir on the east wall. A slatted wooden enclosure, 7'-9\" tall, rather than brick walls",
+     "note": "North-east corner, mandir on the east wall. A slatted wooden enclosure, 7' tall, with a pair of etched-glass doors, rather than brick walls",
      "dims": "5'-2\" \u00d7 4'-8\""
     },
     {
@@ -450,6 +450,14 @@
      "dims": null
     }
    ],
+   "above": [
+    [
+     13.125,
+     8.25,
+     21.625,
+     18.625
+    ]
+   ],
    "fixtures": [
     [
      0.75,
@@ -541,7 +549,7 @@
   },
   "SF": {
    "title": "Second floor",
-   "subtitle": "Bedroom onto the terrace + home theatre + family lounge",
+   "subtitle": "Bedroom onto the balcony + home theatre + gallery over the living",
    "enclosed": [
     [
      0,
@@ -552,7 +560,7 @@
    ],
    "open": [
     {
-     "name": "Pergola terrace",
+     "name": "Balcony",
      "rect": [
       0,
       0,
@@ -564,7 +572,7 @@
    ],
    "rooms": [
     {
-     "name": "Pergola terrace",
+     "name": "Balcony",
      "rect": [
       0.75,
       0.25,
@@ -573,7 +581,7 @@
      ],
      "kind": "open",
      "sketch": "20'\u00d710'",
-     "note": null,
+     "note": "Covered by the roof slab above, with a glass railing and planters",
      "dims": null
     },
     {
@@ -581,32 +589,58 @@
      "rect": [
       0.75,
       8.25,
-      18.125,
+      12.75,
       18.625
      ],
      "kind": "room",
      "sketch": "14'\u00d712'",
-     "note": "Sliding door onto the pergola terrace; back door to the lobby and the toilet",
+     "note": "Sliding door onto the balcony; back door to the lobby and the toilet",
      "dims": null
     },
     {
-     "name": "Family lounge",
+     "name": "Open to living below",
      "rect": [
-      18.5,
+      13.125,
+      8.25,
+      21.625,
+      18.625
+     ],
+     "kind": "void",
+     "sketch": null,
+     "note": "The double-height void over the first-floor living, with a tall window onto the balcony",
+     "dims": "8'-6\" \u00d7 10'-4\u00bd\""
+    },
+    {
+     "name": "Gallery",
+     "rect": [
+      21.625,
       8.25,
       25.25,
       22.5
      ],
      "kind": "circ",
      "sketch": null,
-     "note": "The stair and lift arrive here; the bedroom and terrace open off it",
+     "note": "The stair and lift arrive here and it runs to the balcony door, looking down into the living over a 3'-6\" glass rail",
+     "dims": "3'-7\u00bd\" wide"
+    },
+    {
+     "name": "",
+     "rect": [
+      18.5,
+      18.625,
+      21.625,
+      22.5
+     ],
+     "kind": "circ",
+     "sketch": null,
+     "note": null,
      "dims": null
     },
     {
      "name": "Passage",
      "rect": [
-      13.125,
-      19.0,
+      12.75,
+      18.625,
       18.5,
       22.125
      ],
@@ -709,22 +743,10 @@
    ],
    "doors": [
     [
-     18.125,
-     11.5,
-     18.5,
-     14.5
-    ],
-    [
-     19.0,
+     22.0,
      7.5,
-     24.0,
+     24.75,
      8.25
-    ],
-    [
-     12.75,
-     19.4,
-     13.125,
-     21.9
     ],
     [
      12.75,
@@ -741,7 +763,7 @@
     [
      2.5,
      7.5,
-     13.0,
+     9.5,
      8.25
     ],
     [

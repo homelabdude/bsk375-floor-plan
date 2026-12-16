@@ -27,6 +27,14 @@ def plan(key):
         o.append(rect(e, "wall"))
     for r in f["rooms"]:
         o.append(rect(r["rect"], "k-" + r["kind"]))
+    for r in f["rooms"]:                         # double-height void: crossed, like an opening in the slab
+        if r["kind"] == "void":
+            x0, y0, x1, y1 = r["rect"]
+            o.append(f'<path class="vx" d="M{X(x0):.1f} {Y(y0):.1f} L{X(x1):.1f} {Y(y1):.1f} M{X(x0):.1f} {Y(y1):.1f} L{X(x1):.1f} {Y(y0):.1f}"/>')
+    for a in f.get("above", []):                 # what's open above this floor, dashed
+        o.append(rect(a, "above"))
+        x0, y0, x1, y1 = a
+        o.append(text(X((x0 + x1) / 2), Y(y0) - 4, "double height above", "sm", 'text-anchor="middle"'))
     for fx in f.get("fixtures", []):
         o.append(rect(fx, "fix"))
     for d in f["doors"]:
@@ -42,8 +50,8 @@ def plan(key):
         o.append(f'<path class="arr" d="M{X(x0+1.6):.1f} {Y(y0+0.4):.1f} V{Y(y0+7.6):.1f} H{X(x1-1.6):.1f} V{Y(y0+0.6):.1f}"/>')
         o.append(text(X(x0+1.6), Y(y0)+11, "UP", "sm", 'text-anchor="middle"'))
     # pergola slats
-    if key in ("SF", "RF"):
-        pr = (1.5, 1.0, 9.0, 7.0) if key == "SF" else (1.5, 1.5, 24.5, 16.0)
+    if key == "RF":
+        pr = (1.5, 1.5, 24.5, 16.0)
         xx = pr[0]
         while xx <= pr[2]:
             o.append(f'<line class="perg" x1="{X(xx):.1f}" y1="{Y(pr[1]):.1f}" x2="{X(xx):.1f}" y2="{Y(pr[3]):.1f}"/>')

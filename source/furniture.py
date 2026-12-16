@@ -218,8 +218,9 @@ def furnish(B, LV):
     f["box"](20.0, 21.5, 15.75, 18.75, 0, 1.25, "furn")
     f["box"](17.75, 23.5, 12.25, 19.75, 0, 0.03, "rug")
     # pooja: wooden enclosure on the two living-room sides instead of 4½" brick. Walnut frame, open teak slats
-    # (jali feel: light and the lamp glow pass through), mid rail, crown cap; stops 1'-9" under the 9'-6" ceiling (7'-9" tall).
-    PX0, PY1, T, H = 19.875, 10.125, 0.2, 7.75            # outer faces of the old walls; 2.4" thick panels
+    # (jali feel: light and the lamp glow pass through), mid rail, stepped crown; 7' tall, so it stays well clear
+    # of the false-ceiling band (1'-9" gap) and reads as a piece of joinery rather than a room.
+    PX0, PY1, T, H = 19.875, 10.125, 0.2, 7.0             # outer faces of the old walls; 2.4" thick panels
     DY0, DY1 = 6.5, 9.0                                   # door opening on the living side (pair of leaves)
     f["box"](PX0, PX0 + 0.3, PY1 - 0.3, PY1, 0, H, "furn")                # corner post
     f["box"](PX0, PX0 + T, 5.25, 5.55, 0, H, "furn")                      # post against the front wall
@@ -232,7 +233,7 @@ def furnish(B, LV):
             f["box"](PX0 + 0.04, PX0 + T - 0.04, y, y + 0.12, 0.45, H - 0.5, "timber"); y += 0.26
     f["box"](PX0, PX0 + T, DY0 - 0.1, DY0, 0, H, "furn")                  # door jambs
     f["box"](PX0, PX0 + T, DY1, DY1 + 0.1, 0, H, "furn")
-    f["box"](PX0, PX0 + T, DY0, DY1, 7.0, H - 0.5, "furn")                # solid header over the door
+    f["box"](PX0, PX0 + T, DY0, DY1, 6.25, H - 0.5, "furn")               # header over the 6'-3" glass doors
     f["box"](PX0 + 0.3, 24.95, PY1 - T, PY1, 0, 0.45, "furn")             # back wall
     f["box"](PX0 + 0.3, 24.95, PY1 - T, PY1, 3.0, 3.15, "furn")
     x = PX0 + 0.38
@@ -240,8 +241,12 @@ def furnish(B, LV):
         f["box"](x, x + 0.12, PY1 - T + 0.04, PY1 - 0.04, 0.45, H - 0.5, "timber"); x += 0.26
     f["box"](PX0, PX0 + T, 5.25, PY1, H - 0.5, H - 0.25, "furn")          # top rails
     f["box"](PX0, 25.25, PY1 - T, PY1, H - 0.5, H - 0.25, "furn")
-    f["box"](PX0 - 0.1, PX0 + T + 0.1, 5.25, PY1 + 0.1, H - 0.25, H, "furn")   # crown cap, slight overhang
-    f["box"](PX0 - 0.1, 25.25, PY1 - T - 0.1, PY1 + 0.1, H - 0.25, H, "furn")
+    f["box"](PX0 - 0.1, PX0 + T + 0.1, 5.25, PY1 + 0.1, H - 0.25, H - 0.1, "furn")   # stepped crown: a wider band...
+    f["box"](PX0 - 0.1, 25.25, PY1 - T - 0.1, PY1 + 0.1, H - 0.25, H - 0.1, "furn")
+    f["box"](PX0 - 0.04, PX0 + T + 0.04, 5.25, PY1 + 0.04, H - 0.1, H, "timber")   # ...and a slimmer teak cap on top
+    f["box"](PX0 - 0.04, 25.25, PY1 - T - 0.04, PY1 + 0.04, H - 0.1, H, "timber")
+    f["box"](PX0 + T, PX0 + T + 0.05, 5.4, PY1 - T, H - 0.75, H - 0.6, "cove")       # warm LED strip inside the crown
+    f["box"](PX0 + T, 25.1, PY1 - T - 0.05, PY1 - T, H - 0.75, H - 0.6, "cove")
     # mandir unit on the east wall
     f["box"](21.75, 24.75, 5.25, 6.75, 0, 2.5, "furn")                 # clear of the pooja door leaves
     f["box"](21.75, 24.75, 5.25, 5.4, 2.5, 6.5, "timber")
@@ -255,14 +260,15 @@ def furnish(B, LV):
     f["dresser"](0.75, 2.25, 23.95, 26.45, "+x")
     f["toilet"]()
 
-    # ====================== SECOND FLOOR (bedroom onto the terrace, theatre, lounge) ======================
+    # ====================== SECOND FLOOR (bedroom onto the balcony, theatre, gallery) ======================
     s = on("SF")
-    # bedroom at the front: king bed on the back wall looking out through the terrace door
+    # bedroom at the front: king bed on the back wall looking out through the balcony door
     s["bed"](2.5, 8.5, 12.125, 18.625, "-y")
     s["side_table"](0.85, 2.35, 17.125, 18.625, "-y")
     s["side_table"](8.55, 10.0, 17.125, 18.625, "-y")                  # clear of the lobby door at 10'-1½"
-    s["wardrobe"](13.0, 18.125, 16.625, 18.625, "-y", mirror_door=1)
-    s["dresser"](13.75, 16.25, 8.25, 9.75, "+y")
+    # right wall (the void is behind it): one 6' wardrobe run towards the front, 4' clear of the lobby door;
+    # its middle shutter is a full-length mirror, so there's no separate dressing table
+    s["wardrobe"](10.75, 12.75, 8.5, 14.5, "-x", mirror_door=1)
     s["box"](3.5, 9.5, 9.25, 11.75, 0, 0.03, "rug")
     # home theatre at the back-left: no windows, screen on the rear wall, two rows of recliners
     # 2 x 2 recliners against the left side, 2'-6" aisle along the right from the door; back pair on a 7" riser
@@ -274,7 +280,7 @@ def furnish(B, LV):
         s["sofa"](x, x + 2.75, 25.25, 28.25, "+y", mat="leather")
         s["sofa"](x, x + 2.75, 19.25, 22.25, "+y", mat="leather", dz=0.6)
     s["box"](10.0, 12.5, 34.25, 35.75, 0, 3.5, "furn")                  # AV rack / storage in the niche
-    # family lounge: 3-seater under the window on the right wall
-    s["sofa"](22.25, 25.25, 11.5, 17.5, "-x", mat="fabric2")
-    s["side_table"](23.75, 25.25, 17.75, 19.25, "-x")
+    # gallery over the living: a slim bench under the side window
+    s["box"](24.0, 25.25, 11.5, 16.5, 0, 1.5, "furn")
+    s["box"](24.05, 25.25, 11.6, 16.4, 1.5, 1.75, "fabric2")
     s["toilet"]()

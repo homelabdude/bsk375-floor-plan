@@ -34,22 +34,27 @@ def dress(B, LV, CEIL, mask, greedy):
                     continue
                 spot(fl, x, y, z)
 
-    def false_ceiling(fl, region, trays, mat="ceiling", ring=4.0):
+    def false_ceiling(fl, region, trays, mat="ceiling", ring=4.0, open_=()):
         """Bulkhead over `region` (list of rects) with recessed `trays`; cove LED round each tray,
-        downlights in the band around it."""
+        downlights in the band around it. `open_` trays are holes (a double-height void): the band frames
+        them and gets downlights, but there's no tray ceiling or cove."""
         zc = CEIL[fl]
         zb = zc - DROP
-        reg = mask(region)
+        reg = mask(region) & ~mask(list(open_))
         board = reg & ~mask(trays)
+        trays = list(trays) + list(open_)
         for (x0, x1, y0, y1) in greedy(board):
             B(x0, x1, y0, y1, zb, zc, mat, fl)
         for (tx0, ty0, tx1, ty1) in trays:
             # the tray ceiling, washed by the cove (lit finish, so it reads bright rather than in shadow)
-            B(tx0, tx1, ty0, ty1, zc - 0.02, zc, "wash" if mat == "ceiling" else "acoustic", fl)
+            is_open = (tx0, ty0, tx1, ty1) in open_
+            if not is_open:
+                B(tx0, tx1, ty0, ty1, zc - 0.02, zc, "wash" if mat == "ceiling" else "acoustic", fl)
             # cove: a glowing strip along the top of each tray edge (hidden LED washing the tray ceiling)
             for (a0, a1, b0, b1) in ((tx0, tx1, ty0, ty0 + 0.05), (tx0, tx1, ty1 - 0.05, ty1),
                                      (tx0, tx0 + 0.05, ty0, ty1), (tx1 - 0.05, tx1, ty0, ty1)):
-                B(a0, a1, b0, b1, zc - 0.22, zc - 0.06, "cove", fl)
+                if not is_open:
+                    B(a0, a1, b0, b1, zc - 0.22, zc - 0.06, "cove", fl)
             # downlights in the band, ~0.85' outside the tray edge
             o = 0.85
             for (ax, ay, bx, by) in ((tx0, ty0 - o, tx1, ty0 - o), (tx0, ty1 + o, tx1, ty1 + o),
@@ -98,9 +103,10 @@ def dress(B, LV, CEIL, mask, greedy):
     f = "FF"
     open_plan = [(0.75, 5.25, 11.125, 23.375), (11.125, 5.25, 19.875, 18.0), (19.875, 5.25, 25.25, 18.0),
                  (11.125, 18.0, 25.25, 22.125)]
-    living_tray = (12.75, 11.25, 23.75, 20.5)
+    # the living has no tray: the SF slab is open above the sofa (double height), and the bulkhead frames it
+    VOID = (13.125, 8.25, 21.625, 18.625)
     dining_tray = (2.25, 15.0, 7.25, 21.75)
-    zb = false_ceiling(f, open_plan, [living_tray, dining_tray])
+    zb = false_ceiling(f, open_plan, [dining_tray], open_=[VOID])
     # kitchen sits under the flat part of the false ceiling: two rows of downlights over the counters
     for y in (6.75, 9.5, 12.25):
         spot(f, 2.6, y, zb)
@@ -134,23 +140,36 @@ def dress(B, LV, CEIL, mask, greedy):
 
     # ====================== SECOND FLOOR ======================
     s = "SF"
-    zs = false_ceiling(s, [(0.75, 8.25, 18.125, 18.625)], [(2.25, 9.75, 16.625, 17.125)])          # bedroom
-    zl = false_ceiling(s, [(18.5, 8.25, 25.25, 22.5)], [(20.0, 9.75, 23.75, 21.0)])               # family lounge
+    zs = false_ceiling(s, [(0.75, 8.25, 12.75, 18.625)], [(2.25, 9.75, 9.25, 17.125)])            # bedroom
+    # void: the roof slab soffit reads as one bright plane with a cove all round, and a cluster pendant
+    # drops into the living, its lowest globe ~9'-8" above the FF floor
+    vx0, vy0, vx1, vy1 = VOID
+    zc = CEIL[s]
+    B(vx0, vx1, vy0, vy1, zc - 0.02, zc, "wash", s)
+    for (a0, a1, b0, b1) in ((vx0, vx1, vy0, vy0 + 0.05), (vx0, vx1, vy1 - 0.05, vy1),
+                             (vx0, vx0 + 0.05, vy0, vy1), (vx1 - 0.05, vx1, vy0, vy1)):
+        B(a0, a1, b0, b1, zc - 0.22, zc - 0.06, "cove", s)
+    for (px, py, drop) in ((17.0, 12.75, 7.5), (18.2, 13.6, 8.6), (16.0, 13.9, 8.2), (17.4, 14.8, 9.0),
+                           (18.6, 12.2, 9.4), (15.9, 12.3, 9.8), (17.9, 15.9, 8.0)):
+        zb_ = zc - drop
+        B(px - 0.02, px + 0.02, py - 0.02, py + 0.02, zb_ + 0.55, zc, "steel", s)        # drop rod
+        B(px - 0.28, px + 0.28, py - 0.28, py + 0.28, zb_, zb_ + 0.55, "lamp", s)         # glowing globe
+    # gallery: plain slab with a single line of downlights, plus the strip by the landing
+    grid(s, 21.625, 8.25, 25.25, 18.625, step=3.5, inset=1.8)
+    grid(s, 18.5, 18.625, 25.25, 22.5, step=3.5, inset=1.5)
     zt = false_ceiling(s, [(0.75, 19.0, 9.5, 35.75)], [(2.25, 20.5, 8.0, 34.25)], mat="acoustic")  # theatre: dark
     grid(s, 9.875, 19.0, 12.75, 31.5, step=4.0, inset=1.0)      # lobby
-    grid(s, 13.125, 19.0, 18.5, 22.125, step=3.5, inset=1.0)    # passage
+    grid(s, 13.125, 18.625, 18.5, 22.125, step=3.5, inset=1.2)  # passage
     grid(s, 13.125, 27.875, 18.125, 35.75, step=3.5, inset=1.1,
          skip=lambda x, y: 13.5 < x < 17.75 and 32.75 < y < 35.5)  # toilet, clear of the skylight
     soffit = LV["RF"] - 0.5 - 0.08
     for x in (4.0, 9.5, 15.0, 21.0):
-        spot(s, x, 3.75, soffit)                                # terrace soffit under the pergola deck
+        spot(s, x, 3.75, soffit)                                # SF balcony soffit (underside of the roof slab)
     # curtains: bedroom slider and side window, lounge slider
     drape(s, 1.6, 2.6, 8.25, 8.75, zs)
-    drape(s, 12.6, 13.6, 8.25, 8.75, zs)
+    drape(s, 9.6, 10.6, 8.25, 8.75, zs)
     drape(s, 0.75, 1.25, 10.25, 11.1, zs)
     drape(s, 0.75, 1.25, 15.9, 16.7, zs)
-    drape(s, 18.5, 19.4, 8.25, 8.75, zl)
-    drape(s, 23.6, 24.5, 8.25, 8.75, zl)
     # bedroom: fluted grey-blue headboard wall behind the bed, up into the false ceiling
     y0, y1 = 18.5, 18.625
     B(0.85, 10.05, y0, y1, LV[s], zs, "accent", s)                # fluted grey-blue headboard wall
@@ -158,6 +177,5 @@ def dress(B, LV, CEIL, mask, greedy):
     while x < 9.95:
         B(x, x + 0.04, y0 - 0.03, y0, LV[s] + 0.3, zs, "groove", s)
         x += 0.3
-    # lounge: a large artwork on the wall the sofa faces, and a plant in the corner
-    art(s, 18.5, 18.6, 14.9, 18.35, LV[s] + 3.25, LV[s] + 6.5)
+    # gallery: a tall plant by the landing
     pot(s, 24.3, 25.1, 18.2, 19.0)
